@@ -2,6 +2,12 @@ import Axios, {AxiosRequestConfig, AxiosResponse, Method, AxiosInstance, AxiosDe
 
 /** ajax请求相关参数 */
 export interface IRequestConfig extends AxiosRequestConfig {
+  /**
+   * variable in path, support the format:
+   * '/v1.0/{groupId}/memeber/{useId}'
+   * or
+   * '/v1.0/:groupId/memeber/:useId'
+   */
   urlParams?: {
     [key: string]: string;
   };
@@ -23,9 +29,16 @@ export function axiosFactory(
     const {urlParams} = config;
     let {url} = config;
     if (urlParams !== undefined && url !== undefined) {
-      Object.entries(urlParams).forEach(([k, v]) => {
-        url = (url as string).replace(`:${k}`, encodeURIComponent(v));
-      });
+      const reg = new RegExp('/{([^}]*)}|/:([^/]*)', 'g');
+      const replacer = (match: string, p1: string, p2: string) => {
+        const p = p1 ? p1 : p2 ? p2 : '';
+        if (!urlParams.hasOwnProperty(p)) {
+          return match;
+        }
+        const v = urlParams[p as keyof typeof config];
+        return `/${v}`;
+      };
+      url = url.replace(reg, replacer);
       delete config.urlParams;
     }
     config.url = `${urlPrefix}${url}`;
@@ -40,10 +53,8 @@ export function axiosFactory2(
     urlPrefix?: string;
   }
 ) {
-  console.log('defaults, config');
-  console.log(defaults, config);
   const request = axiosFactory(defaults, config);
-  return async function axiosRequest(key: string, requestConfig: IRequestConfig): Promise<AxiosResponse> {
+  return async function axiosRequest(key: string, requestConfig?: IRequestConfig): Promise<AxiosResponse> {
     const [method, pathname] = String(key).split(' ');
     const {params, headers} = (requestConfig ? requestConfig : {}) as IRequestConfig;
 
