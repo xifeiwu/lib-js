@@ -121,6 +121,12 @@ export function isImage(fileName: string) {
   return false;
 }
 
+export function assert(condition: boolean, msg?: string) {
+  if (!condition) {
+    throw new Error(`${msg}`);
+  }
+}
+
 /**
  * Iterate over an Array or an Object invoking a function for each item.
  *
