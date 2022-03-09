@@ -17,14 +17,11 @@ export interface IRequestConfig extends AxiosRequestConfig {
  * generate custom axios request
  */
 export function axiosFactory(
-  defaults: AxiosRequestConfig = {},
-  config?: {
-    /** add prefix for url */
-    urlPrefix?: string;
-  }
+  defaults: AxiosRequestConfig = {}
+  // config?: {}
 ) {
   const axios = Axios.create(defaults);
-  const {urlPrefix = ''} = config ? config : {};
+  // const {urlPrefix = ''} = config ? config : {};
   return async function request(config: IRequestConfig) {
     const {urlParams} = config;
     let {url} = config;
@@ -39,21 +36,15 @@ export function axiosFactory(
         return `/${v}`;
       };
       url = url.replace(reg, replacer);
+      config.url = url;
       delete config.urlParams;
     }
-    config.url = `${urlPrefix}${url}`;
     return await axios.request(config);
   };
 }
 
-export function axiosFactory2(
-  defaults: AxiosRequestConfig = {},
-  config?: {
-    /** add prefix for url */
-    urlPrefix?: string;
-  }
-) {
-  const request = axiosFactory(defaults, config);
+export function axiosFactory2(defaults: AxiosRequestConfig = {}, config?: {}) {
+  const request = axiosFactory(defaults);
   return async function axiosRequest(key: string, requestConfig?: IRequestConfig): Promise<AxiosResponse> {
     const [method, pathname] = String(key).split(' ');
     const {params, headers} = (requestConfig ? requestConfig : {}) as IRequestConfig;

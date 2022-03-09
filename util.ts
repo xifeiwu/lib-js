@@ -218,14 +218,28 @@ export function deepMerge(
   return result;
 }
 
+export function overrideObj(to: {[key: string]: any}, from: {[key: string]: any}) {
+  if (isPlainObject(to) && isPlainObject(from)) {
+    Object.entries(to).forEach(([key, value]) => {
+      if (isPlainObject(value) && isPlainObject(from[key])) {
+        overrideObj(value, from[key]);
+      } else if (from[key] !== undefined) {
+        to[key] = from[key];
+      }
+    });
+  }
+  return to;
+}
+
 /*
- * 频率控制 返回函数连续调用时，fn 执行频率限定为每多少时间执行一次
- * @param fn {function}  需要调用的函数
- * @param delay  {number}    延迟时间，单位毫秒
- * @param immediate  {bool} 给 immediate参数传递false 绑定的函数先执行，而不是delay后后执行。
+ * frequency control
+ * @param fn {function}  the function to be called
+ * @param delay  {number}    time delay to run the function
+ * @param immediate  {bool} run on setTimeout or not
+ * @param _debounce if controlled by last call or not
  * @return {function}实际调用函数
  */
-function throttle<T extends (...args: any[]) => void>(
+export function throttle<T extends (...args: any[]) => void>(
   fn: T,
   delay: number,
   immediate: boolean,
@@ -288,4 +302,11 @@ export default function escapeStringRegexp(str: string) {
   // Escape characters with special meaning either inside or outside character sets.
   // Use a simple backslash escape when it’s always valid, and a `\xnn` escape when the simpler form would be disallowed by Unicode patterns’ stricter grammar.
   return str.replace(/[|\\{}()[\]^$+*?.]/g, '\\$&').replace(/-/g, '\\x2d');
+}
+
+/** to camel case */
+export function toCamelCase(str: string) {
+  return str.replace(/\s(\w)/g, function (_m, letter) {
+    return letter.toUpperCase();
+  })
 }
