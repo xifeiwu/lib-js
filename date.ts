@@ -1,4 +1,4 @@
-import {isNumber, isString} from './util';
+import {isNumber, isString} from './utils';
 
 /**
  * new Date(yyyy-mm-dd hh:mm:ss.SSS) is not supported in safari
