@@ -1,3 +1,21 @@
+
+const toString = Object.prototype.toString;
+
+const REG: {
+  [key: string]: RegExp;
+} = {
+  mail: /^([\w-_]+(?:\.[\w-_]+)*)@(((?:[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*)+\.){1,3}[a-z]{2,6})$/,
+  ipOnly: /^([0-2]*[0-9]{1,2})\.([0-2]*[0-9]{1,2})\.([0-2]*[0-9]{1,2})\.([0-2]*[0-9]{1,2})$/,
+  ipWithMask: /^([0-2]*[0-9]{1,2})\.([0-2]*[0-9]{1,2})\.([0-2]*[0-9]{1,2})\.([0-2]*[0-9]{1,2})(\/[0-9]+)?$/,
+  domain: /^(?=^.{3,255}$)[a-zA-Z0-9][-a-zA-Z0-9]{0,62}(\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+$/,
+  phone: /^1[3|4|5|6|7|8|9]\d{9}$/,
+  number: /^[0-9]+$/,
+};
+
+export function getRegOf(key: string): RegExp {
+  return REG[key];
+}
+
 export function isNumber(val: any) {
   return typeof val === 'number' && !isNaN(parseFloat(val + '')) && isFinite(val);
 }
@@ -103,28 +121,8 @@ export function isURLSearchParams(val: any) {
   return typeof URLSearchParams !== 'undefined' && val instanceof URLSearchParams;
 }
 
-export function isImage(fileName: string) {
-  const fileNameArr = fileName.split('.');
-  let extFileName = fileNameArr.pop();
-
-  if (extFileName) {
-    extFileName = extFileName.toLowerCase();
-  }
-
-  switch (extFileName) {
-    case 'gif':
-    case 'png':
-    case 'jpeg':
-    case 'jgp':
-      return true;
-  }
-  return false;
-}
-
-export function assert(condition: boolean, msg?: string) {
-  if (!condition) {
-    throw new Error(`${msg}`);
-  }
+export function startsWith(str: string, prefix: string) {
+  return str.indexOf(prefix) === 0;
 }
 
 /**
@@ -309,4 +307,25 @@ export function toCamelCase(str: string) {
   return str.replace(/\s(\w)/g, function (_m, letter) {
     return letter.toUpperCase();
   })
+}
+
+/**
+ * pick props from obj
+ * @param obj
+ * @param keys
+ * @returns
+ */
+export function pickProps(
+  obj: {
+    [key: string]: any;
+  } = {},
+  keys: string[]
+) {
+  const res: {
+    [key: string]: any;
+  } = {};
+  keys.forEach(k => {
+    res[k] = obj[k];
+  });
+  return res;
 }

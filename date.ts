@@ -1,39 +1,37 @@
-import {isNumber, isString} from './utils';
+import {isString, isNumber} from './common';
 
 /**
- * new Date(yyyy-mm-dd hh:mm:ss.SSS) is not supported in safari
- * change yyyy-mm-dd hh:mm:ss.SSS to yyyy/mm/dd hh:mm:ss.SSS
  * yyyy-mm-dd
  * yyyy-mm-dd hh:mm:ss.SSS
  * yyyy-mm-ddThh:mm:ss.SSS
  */
-export function strToDate(val: string): Date {
+export function parseDateString(val: string): Date {
   const valFixed = val.replace(/[-T]/g, m => (m === '-' ? '/' : ' ')).replace(/\.\d+/, '');
   // console.log('date', val, valFixed);
   return new Date(valFixed);
 }
-export function toDate(dt: string | number | Date | null): Date | null {
-  let date: Date | null = null;
-  if (!dt) {
-    return null;
+export function toDate(date: string | number | Date): Date {
+  if (isString(date)) {
+    date = parseDateString(date as string);
+  } else if (isNumber(date)) {
+    date = new Date(date);
+  } else {
+    date = new Date(date);
   }
-  if (isString(dt)) {
-    date = strToDate(dt as string);
-  } else if (isNumber(dt)) {
-    date = new Date(dt);
-  } else if (dt instanceof Date) {
-    date = dt;
-  }
+
   return date;
 }
-
 /**
  * transfer to formated date string
  * @date timestamp of date
  * @fmt the format of result, such as yyyy-MM-dd hh:mm:ss.SSS
  */
-export function formatDate(dt: string | number | Date | null, fmt: string) {
-  const date = toDate(dt);
+export function formatDate(date: string | number | Date | null, fmt: string) {
+  if (!date) {
+    return '';
+  }
+
+  date = toDate(date);
   if (!(date instanceof Date)) {
     return '';
   }
@@ -61,4 +59,8 @@ export function formatDate(dt: string | number | Date | null, fmt: string) {
     }
   }
   return fmt;
+}
+export function getDate(d: Date | number | string): Date {
+  d = toDate(d);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
