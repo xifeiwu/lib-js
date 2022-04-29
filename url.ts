@@ -1,4 +1,4 @@
-import { isString } from "./common";
+import {isPlainObject, isString} from './common';
 
 interface IUrl {
   protocol: string; // => "http:"
@@ -59,9 +59,9 @@ export function toUrl(config: {
   params?: {
     [key: string]: string;
   };
-  query?: { [key: string]: string | string[] | number | undefined };
+  query?: {[key: string]: string | string[] | number | undefined};
 }) {
-  const { path, params, query } = config;
+  const {path, params, query} = config;
   let url = path;
   if (isPlainObject(params)) {
     const reg = new RegExp('/{([^}]*)}|/:([^/]*)', 'g');

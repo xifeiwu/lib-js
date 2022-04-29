@@ -1,4 +1,5 @@
 import Axios, {AxiosRequestConfig, AxiosResponse, Method, AxiosInstance, AxiosDefaults} from 'axios';
+import {toUrl} from './url';
 
 /** ajax请求相关参数 */
 export interface IRequestConfig extends AxiosRequestConfig {
@@ -11,41 +12,45 @@ export interface IRequestConfig extends AxiosRequestConfig {
   urlParams?: {
     [key: string]: string;
   };
+  /**
+   * show error message by antd.message or not
+   * default is false, as it is better not show error message than show an unexpected message to user.
+   */
+  // showErrorMessage?: boolean;
+  handleError?: (error) => void;
 }
 
 /**
  * generate custom axios request
  */
-export function axiosFactory(
-  defaults: AxiosRequestConfig = {}
-  // config?: {}
+export function axiosRequestFactory(
+  defaultConfig: IRequestConfig = {}
 ) {
-  const axios = Axios.create(defaults);
-  // const {urlPrefix = ''} = config ? config : {};
-  return async function request(config: IRequestConfig) {
-    const {urlParams} = config;
-    let {url} = config;
-    if (urlParams !== undefined && url !== undefined) {
-      const reg = new RegExp('/{([^}]*)}|/:([^/]*)', 'g');
-      const replacer = (match: string, p1: string, p2: string) => {
-        const p = p1 ? p1 : p2 ? p2 : '';
-        if (!urlParams.hasOwnProperty(p)) {
-          return match;
-        }
-        const v = urlParams[p as keyof typeof config];
-        return `/${v}`;
-      };
-      url = url.replace(reg, replacer);
-      config.url = url;
-      delete config.urlParams;
+  const axios = Axios.create(defaultConfig);
+  return async function (requestConfig: IRequestConfig) {
+    const {urlParams, url, handleError} = requestConfig;
+    if (url && urlParams) {
+      requestConfig.url = toUrl({
+        path: url,
+        params: urlParams,
+      });
+      delete requestConfig.urlParams;
     }
-    return await axios.request(config);
+    try {
+      return await axios.request(requestConfig);
+    } catch (err) {
+      if (handleError) {
+        handleError(err);
+      } else {
+        throw err;
+      }
+    }
   };
 }
 
-export function axiosFactory2(defaults: AxiosRequestConfig = {}, config?: {}) {
-  const request = axiosFactory(defaults);
-  return async function axiosRequest(key: string, requestConfig?: IRequestConfig): Promise<AxiosResponse> {
+export function axiosFactory2(defaults: IRequestConfig = {}, config?: {}) {
+  const request = axiosRequestFactory(defaults);
+  return async function (key: string, requestConfig?: IRequestConfig): Promise<AxiosResponse> {
     const [method, pathname] = String(key).split(' ');
     const {params, headers} = (requestConfig ? requestConfig : {}) as IRequestConfig;
 
