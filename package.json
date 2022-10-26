@@ -1,0 +1,14 @@
+{
+  "name": "libs",
+  "version": "0.1.0",
+  "description": "to locate common logic of fe",
+  "main": "index.ts",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.1.3"
+  }
+}
