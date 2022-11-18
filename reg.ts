@@ -28,3 +28,15 @@ export function toCamelCase(str: string) {
     return letter.toUpperCase();
   });
 }
+export function camel2hyphen(str: string) {
+  return str
+    .replace(/[A-Z]/g, (match: string) => {
+      return '-' + match.toLowerCase();
+    })
+    .toLowerCase();
+}
+export function hyphen2camel(str: string) {
+  return str.toLowerCase().replace(/-[a-z]/g, (match: string) => {
+    return match.slice(1).toUpperCase();
+  });
+}
