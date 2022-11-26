@@ -1,4 +1,4 @@
-import { isObject, isString } from "./common";
+import {isObject, isString} from './common';
 
 export function clsx(...argv: Array<string | Array<string> | {[key: string]: boolean}>): string {
   if (!Array.isArray(argv)) {

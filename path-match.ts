@@ -1,5 +1,5 @@
-import type { TokensToRegexpOptions, Key } from 'path-to-regexp';
-import { pathToRegexp } from 'path-to-regexp';
+import type {TokensToRegexpOptions, Key} from 'path-to-regexp';
+import {pathToRegexp} from 'path-to-regexp';
 
 export default function pathMatch(options: TokensToRegexpOptions) {
   options = options || {};
@@ -8,7 +8,7 @@ export default function pathMatch(options: TokensToRegexpOptions) {
     var keys: Key[] = [];
     var re = pathToRegexp(path, keys, options);
 
-    return function (pathname: string, params?: { [key: string]: string }) {
+    return function (pathname: string, params?: {[key: string]: string}) {
       var m = re.exec(pathname);
       if (!m) return false;
 

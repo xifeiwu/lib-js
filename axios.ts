@@ -23,9 +23,7 @@ export interface IRequestConfig extends AxiosRequestConfig {
 /**
  * generate custom axios request
  */
-export function axiosRequestFactory(
-  defaultConfig: IRequestConfig = {}
-) {
+export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
   const axios = Axios.create(defaultConfig);
   return async function (requestConfig: IRequestConfig) {
     const {urlParams, url, handleError} = requestConfig;
