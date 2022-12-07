@@ -166,3 +166,37 @@ export function getQuery(key?: string, oneValue?: boolean, search?: string) {
   }
   return query;
 }
+
+/**
+ * Concat all parts of url, preserve the first / and last /
+ *
+ * @param args Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
+ * @returns
+ */
+ export function normalizeUrl(...args: string[]) {
+  args = args.filter(it => it.length > 0);
+  const argLength = args.length;
+  let prefix = '';
+  let suffix = '';
+  if (argLength > 0) {
+    if (args[0].startsWith('/')) {
+      args[0] = args[0].substring(1);
+      prefix = '/';
+    }
+  }
+  if (args.length > 1) {
+    if (args[argLength - 1].endsWith('/')) {
+      args[argLength - 1] = args[argLength - 1].substring(1);
+      suffix = '/';
+    }
+  }
+  return [
+    prefix,
+    args
+      .join('/')
+      .split('/')
+      .filter(it => it)
+      .join('/'),
+    suffix,
+  ].join('');
+}
