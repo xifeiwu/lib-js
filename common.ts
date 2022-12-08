@@ -305,3 +305,12 @@ export async function waitMilliSeconds(ms: number) {
     }, ms);
   });
 }
+
+export function removeEmptyValue(obj: object) {
+  Object.keys(obj).forEach(key => {
+    if (obj[key] === undefined) {
+      delete obj[key];
+    }
+  });
+  return obj;
+}
