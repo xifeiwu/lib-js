@@ -1,8 +1,6 @@
 import axios, {AxiosRequestConfig, AxiosResponse, Method, AxiosInstance, AxiosDefaults} from 'axios';
-// import  Axios = require('axios');
 import {toUrl} from './url';
-console.log(`Axios`);
-console.log(axios);
+
 /** ajax请求相关参数 */
 export interface IRequestConfig extends AxiosRequestConfig {
   /**
