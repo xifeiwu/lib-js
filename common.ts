@@ -200,6 +200,50 @@ export function deepMerge(
   return result;
 }
 
+export function deepEqual(source1: any, source2: any, ignoreKeys?: Array<string | number>): boolean {
+  let ignoreKey: string | number;
+  let isLastIgnoreKey = false;
+  const hasIgnoreKeys = Array.isArray(ignoreKeys);
+  if (hasIgnoreKeys) {
+    ignoreKey = ignoreKeys[0];
+    isLastIgnoreKey = ignoreKeys.length === 1;
+  }
+
+  if (Array.isArray(source1) && Array.isArray(source2)) {
+    if (source1.length !== source2.length) {
+      return false;
+    }
+    return source1.every((it, index) => {
+      if (hasIgnoreKeys && index === ignoreKey) {
+        if (isLastIgnoreKey) {
+          return true;
+        }
+        ignoreKeys.shift();
+      }
+      return deepEqual(it, source2[index], ignoreKeys);
+    });
+  } else if (isPlainObject(source1) && isPlainObject(source2)) {
+    const keys1 = Object.keys(source1);
+    const keys2 = Object.keys(source2);
+    if (keys1.length !== keys2.length) {
+      return false;
+    }
+    return keys1.every(key => {
+      if (hasIgnoreKeys && key === ignoreKey) {
+        if (isLastIgnoreKey) {
+          return true;
+        }
+        ignoreKeys.shift();
+      }
+      return deepEqual(source1[key], source2[key], ignoreKeys);
+    });
+  } else if (isDate(source1) && isDate(source2)) {
+    return (source1 as Date).getSeconds() === (source2 as Date).getSeconds();
+  } else {
+    return source1 === source2;
+  }
+}
+
 export function overrideObj(to: {[key: string]: any}, from: {[key: string]: any}) {
   if (isPlainObject(to) && isPlainObject(from)) {
     Object.entries(to).forEach(([key, value]) => {

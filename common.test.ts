@@ -1,5 +1,6 @@
 import {ok, deepStrictEqual} from 'assert';
-import {isPlainObject, overrideObj} from './common';
+import * as assert from 'assert';
+import {deepEqual, isPlainObject, overrideObj} from './common';
 
 export function testIsPlainObject() {
   console.log(isPlainObject({}));
@@ -73,4 +74,13 @@ export function testOverrideObj() {
       },
     },
   });
+}
+
+export function testDeepEequal() {
+  const  source1 = {a: 1, b: [2,3],c: 4};
+  const  source2 = {a: 1, b: [2,3],c: 4};
+  const  source3 = {a: 1, b: [2,5],c: 4};
+  assert(deepEqual(source1, source2));
+  assert(!deepEqual(source2, source3));
+  assert(deepEqual(source2, source3, ['b', 1]));
 }
