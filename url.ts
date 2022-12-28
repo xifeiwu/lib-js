@@ -21,7 +21,7 @@ export function generateUrl(urlObj: IUrl) {
 }
 
 export function encodeQueryString(
-  obj: {[key: string]: string | string[] | number | undefined},
+  obj: {[key: string]: string | string[] | boolean | number | undefined},
   trimQ = true
 ): string {
   let realIdx = 0;
@@ -59,7 +59,7 @@ export function toUrl(config: {
   params?: {
     [key: string]: string;
   };
-  query?: {[key: string]: string | string[] | number | undefined};
+  query?: {[key: string]: string | string[] | boolean | number | undefined};
 }) {
   const {path, params, query} = config;
   let url = path;

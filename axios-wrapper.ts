@@ -1,6 +1,8 @@
-import Axios, {AxiosRequestConfig, AxiosResponse, Method, AxiosInstance, AxiosDefaults} from 'axios';
+import axios, {AxiosRequestConfig, AxiosResponse, Method, AxiosInstance, AxiosDefaults} from 'axios';
+// import  Axios = require('axios');
 import {toUrl} from './url';
-
+console.log(`Axios`);
+console.log(axios);
 /** ajax请求相关参数 */
 export interface IRequestConfig extends AxiosRequestConfig {
   /**
@@ -11,6 +13,9 @@ export interface IRequestConfig extends AxiosRequestConfig {
    */
   urlParams?: {
     [key: string]: string;
+  };
+  query?: {
+    [key: string]: string[] | string | number | boolean | undefined;
   };
   /**
    * show error message by antd.message or not
@@ -24,18 +29,19 @@ export interface IRequestConfig extends AxiosRequestConfig {
  * generate custom axios request
  */
 export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
-  const axios = Axios.create(defaultConfig);
+  const instance = axios.create(defaultConfig);
   return async function (requestConfig: IRequestConfig) {
-    const {urlParams, url, handleError} = requestConfig;
+    const {url, urlParams, query, handleError} = requestConfig;
     if (url && urlParams) {
       requestConfig.url = toUrl({
         path: url,
         params: urlParams,
+        query
       });
       delete requestConfig.urlParams;
     }
     try {
-      return await axios.request(requestConfig);
+      return await instance.request(requestConfig);
     } catch (err) {
       if (handleError) {
         handleError(err);
