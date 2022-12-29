@@ -77,10 +77,59 @@ export function testOverrideObj() {
 }
 
 export function testDeepEequal() {
-  const  source1 = {a: 1, b: [2,3],c: 4};
-  const  source2 = {a: 1, b: [2,3],c: 4};
-  const  source3 = {a: 1, b: [2,5],c: 4};
+  const source1 = {a: 1, b: [2, 3], c: 4};
+  const source2 = {a: 1, b: [2, 3], c: 4};
+  const source3 = {a: 1, b: [2, 5], c: 4};
   assert(deepEqual(source1, source2));
   assert(!deepEqual(source2, source3));
   assert(deepEqual(source2, source3, ['b', 1]));
+  const payload = {
+    queries: [
+      {
+        type: 'group-by',
+        dataset: 'ExperienceInsights',
+        metrics: ['AppTotalUserEvents'],
+        interval: '2022-12-19T00:00:00+05:30/2022-12-19T23:59:59+05:30',
+        granularity: 'ALL',
+        filter: [],
+        limit: 500,
+        groupBy: ['m3.dv.n'],
+        orderBy: 'desc',
+        sortBy: [
+          {
+            metric: 'AppTotalUserEvents',
+            order: 'desc',
+          },
+        ],
+        options: {
+          withTotals: true,
+        },
+      },
+    ],
+  };
+  const payload2 = {
+    queries: [
+      {
+        type: 'group-by',
+        dataset: 'ExperienceInsights',
+        metrics: ['AppTotalUserEvents'],
+        interval: '2022-12-19T00:00:00+05:30/2022-12-19T23:59:59+05:30',
+        granularity: 'ALL',
+        filter: [],
+        limit: 500,
+        groupBy: ['m3.dv.n'],
+        orderBy: 'desc',
+        sortBy: [
+          {
+            metric: 'AppTotalUserEvents',
+            order: 'desc',
+          },
+        ],
+        options: {
+          withTotals: true,
+        },
+      },
+    ],
+  };
+  deepEqual(payload, payload2, ['queries', 0, 'interval']);
 }
