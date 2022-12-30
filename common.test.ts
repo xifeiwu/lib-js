@@ -82,7 +82,10 @@ export function testDeepEequal() {
   const source3 = {a: 1, b: [2, 5], c: 4};
   assert(deepEqual(source1, source2));
   assert(!deepEqual(source2, source3));
-  assert(deepEqual(source2, source3, ['b', 1]));
+  assert(deepEqual(source2, source3, [['b', 1]]));
+}
+
+export function testDeepEqualWithIgnore() {
   const payload = {
     queries: [
       {
@@ -131,5 +134,32 @@ export function testDeepEequal() {
       },
     ],
   };
-  deepEqual(payload, payload2, ['queries', 0, 'interval']);
+  const payload3 = {
+    queries: [
+      {
+        type: 'group-by',
+        dataset: 'ExperienceInsights',
+        metrics: ['AppTotalUserEvents'],
+        interval: '2022-12-20T00:00:00+05:30/2022-12-20T23:59:59+05:30',
+        granularity: 'ALL',
+        filter: [],
+        limit: 500,
+        groupBy: ['ViewerID'],
+        orderBy: 'desc',
+        sortBy: [
+          {
+            metric: 'AppTotalUserEvents',
+            order: 'desc',
+          },
+        ],
+        options: {
+          withTotals: true,
+        },
+      },
+    ],
+  };
+  deepEqual(payload, payload2, [
+    ['queries', 0, 'interval'],
+    ['queries', 0, 'groupBy', 0],
+  ]);
 }

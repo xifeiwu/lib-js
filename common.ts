@@ -200,27 +200,43 @@ export function deepMerge(
   return result;
 }
 
-export function deepEqual(source1: any, source2: any, ignoreKeys?: Array<string | number>): boolean {
-  let ignoreKey: string | number;
-  let isLastIgnoreKey = false;
-  const hasIgnoreKeys = Array.isArray(ignoreKeys);
-  if (hasIgnoreKeys) {
-    ignoreKey = ignoreKeys[0];
-    isLastIgnoreKey = ignoreKeys.length === 1;
+function matchIgnoreKeys(
+  key: string | number,
+  ignoreKeysList?: (string | number)[][]
+): {ignore: boolean; ignoreKeysList?: (string | number)[][]} {
+  if (!Array.isArray(ignoreKeysList) || ignoreKeysList.length === 0) {
+    return {ignore: false};
   }
-
+  let ignore = false;
+  const newIgnoreKeysList = ignoreKeysList.reduce<(string | number)[][]>((sum, it) => {
+    if (!Array.isArray(it) || it.length === 0) {
+      return sum;
+    }
+    if (key === it[0]) {
+      it.shift();
+    }
+    if (it.length === 0) {
+      ignore = true;
+    }
+    sum.push(it);
+    return sum;
+  }, []);
+  return {
+    ignore,
+    ignoreKeysList: newIgnoreKeysList,
+  };
+}
+export function deepEqual(source1: any, source2: any, ignoreKeysList?: (string | number)[][]): boolean {
   if (Array.isArray(source1) && Array.isArray(source2)) {
     if (source1.length !== source2.length) {
       return false;
     }
     return source1.every((it, index) => {
-      if (hasIgnoreKeys && index === ignoreKey) {
-        if (isLastIgnoreKey) {
-          return true;
-        }
-        ignoreKeys.shift();
+      const {ignore, ignoreKeysList: newIgnoreKeysList} = matchIgnoreKeys(index, ignoreKeysList);
+      if (ignore) {
+        return true;
       }
-      return deepEqual(it, source2[index], ignoreKeys);
+      return deepEqual(it, source2[index], newIgnoreKeysList);
     });
   } else if (isPlainObject(source1) && isPlainObject(source2)) {
     const keys1 = Object.keys(source1);
@@ -229,13 +245,11 @@ export function deepEqual(source1: any, source2: any, ignoreKeys?: Array<string 
       return false;
     }
     return keys1.every(key => {
-      if (hasIgnoreKeys && key === ignoreKey) {
-        if (isLastIgnoreKey) {
-          return true;
-        }
-        ignoreKeys.shift();
+      const {ignore, ignoreKeysList: newIgnoreKeysList} = matchIgnoreKeys(key, ignoreKeysList);
+      if (ignore) {
+        return true;
       }
-      return deepEqual(source1[key], source2[key], ignoreKeys);
+      return deepEqual(source1[key], source2[key], newIgnoreKeysList);
     });
   } else if (isDate(source1) && isDate(source2)) {
     return (source1 as Date).getSeconds() === (source2 as Date).getSeconds();
