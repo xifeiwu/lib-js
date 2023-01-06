@@ -77,89 +77,69 @@ export function testOverrideObj() {
 }
 
 export function testDeepEequal() {
-  const source1 = {a: 1, b: [2, 3], c: 4};
-  const source2 = {a: 1, b: [2, 3], c: 4};
-  const source3 = {a: 1, b: [2, 5], c: 4};
-  assert(deepEqual(source1, source2));
-  assert(!deepEqual(source2, source3));
-  assert(deepEqual(source2, source3, [['b', 1]]));
-}
-
-export function testDeepEqualWithIgnore() {
-  const payload = {
-    queries: [
-      {
-        type: 'group-by',
-        dataset: 'ExperienceInsights',
-        metrics: ['AppTotalUserEvents'],
-        interval: '2022-12-19T00:00:00+05:30/2022-12-19T23:59:59+05:30',
-        granularity: 'ALL',
-        filter: [],
-        limit: 500,
-        groupBy: ['m3.dv.n'],
-        orderBy: 'desc',
-        sortBy: [
-          {
-            metric: 'AppTotalUserEvents',
-            order: 'desc',
-          },
-        ],
-        options: {
-          withTotals: true,
-        },
-      },
-    ],
+  const simpleTest = () => {
+    const source1 = {a: 1, b: [2, 3], c: 4};
+    const source2 = {a: 1, b: [2, 3], c: 4};
+    const source3 = {a: 1, b: [2, 5], c: 4};
+    assert.ok(deepEqual(source1, source2));
+    assert.ok(!deepEqual(source2, source3, {debug: false}));
+    assert.ok(deepEqual(source2, source3, {ignoreKeysList: [['b', 1]]}));
   };
-  const payload2 = {
-    queries: [
-      {
-        type: 'group-by',
-        dataset: 'ExperienceInsights',
-        metrics: ['AppTotalUserEvents'],
-        interval: '2022-12-19T00:00:00+05:30/2022-12-19T23:59:59+05:30',
-        granularity: 'ALL',
-        filter: [],
-        limit: 500,
-        groupBy: ['m3.dv.n'],
-        orderBy: 'desc',
-        sortBy: [
-          {
-            metric: 'AppTotalUserEvents',
-            order: 'desc',
+  const testDeepEqualWithIgnore = () => {
+    const payload = {
+      queries: [
+        {
+          type: 'group-by',
+          dataset: 'ExperienceInsights',
+          metrics: ['AppTotalUserEvents'],
+          interval: '2022-12-19T00:00:00+05:30/2022-12-19T23:59:59+05:30',
+          // groupBy: ['m3.dv.n', 'CITY'],
+          groupBy: ['m3.dv.n', 'CITY1'],
+          orderBy: 'desc',
+          sortBy: [
+            {
+              metric: 'AppTotalUserEvents',
+              order: 'desc',
+            },
+          ],
+          options: {
+            withTotals: true,
           },
-        ],
-        options: {
-          withTotals: true,
         },
-      },
-    ],
-  };
-  const payload3 = {
-    queries: [
-      {
-        type: 'group-by',
-        dataset: 'ExperienceInsights',
-        metrics: ['AppTotalUserEvents'],
-        interval: '2022-12-20T00:00:00+05:30/2022-12-20T23:59:59+05:30',
-        granularity: 'ALL',
-        filter: [],
-        limit: 500,
-        groupBy: ['ViewerID'],
-        orderBy: 'desc',
-        sortBy: [
-          {
-            metric: 'AppTotalUserEvents',
-            order: 'desc',
+      ],
+    };
+    const payload2 = {
+      queries: [
+        {
+          type: 'group-by',
+          dataset: 'ExperienceInsights',
+          metrics: ['AppTotalUserEvents'],
+          interval: '2022-12-19T00:00:00+05:30/2022-12-19T23:59:59+05:30',
+          // groupBy: ['GEO', 'CITY'],
+          groupBy: ['GEO', 'CITY2'],
+          orderBy: 'desc',
+          sortBy: [
+            {
+              metric: 'AppTotalUserEvents',
+              order: 'desc',
+            },
+          ],
+          options: {
+            withTotals: true,
           },
-        ],
-        options: {
-          withTotals: true,
         },
-      },
-    ],
+      ],
+    };
+    assert.ok(
+      deepEqual(payload, payload2, {
+        ignoreKeysList: [
+          ['queries', 0, 'interval'],
+          ['queries', 0, 'groupBy', 0],
+        ],
+        debug: true,
+      })
+    );
   };
-  deepEqual(payload, payload2, [
-    ['queries', 0, 'interval'],
-    ['queries', 0, 'groupBy', 0],
-  ]);
+  simpleTest();
+  testDeepEqualWithIgnore();
 }

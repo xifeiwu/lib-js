@@ -200,6 +200,11 @@ export function deepMerge(
   return result;
 }
 
+/**
+ * @param key
+ * @param ignoreKeysList
+ * @returns ignore, whether this key should be ignored; ignoreKeysList is new ignore list for its child props
+ */
 function matchIgnoreKeys(
   key: string | number,
   ignoreKeysList?: (string | number)[][]
@@ -214,11 +219,11 @@ function matchIgnoreKeys(
     }
     if (key === it[0]) {
       it.shift();
+      if (it.length === 0) {
+        ignore = true;
+      }
+      sum.push(it);
     }
-    if (it.length === 0) {
-      ignore = true;
-    }
-    sum.push(it);
     return sum;
   }, []);
   return {
@@ -226,36 +231,88 @@ function matchIgnoreKeys(
     ignoreKeysList: newIgnoreKeysList,
   };
 }
-export function deepEqual(source1: any, source2: any, ignoreKeysList?: (string | number)[][]): boolean {
+/**
+ * deep compare two variable
+ * @param source1
+ * @param source2
+ * @param ignoreKeysList
+ * @param config
+ * @returns
+ */
+export function deepEqual(
+  source1: any,
+  source2: any,
+  config: {
+    ignoreKeysList?: (string | number)[][];
+    debug?: boolean;
+    level?: number;
+  } = {
+    level: 0,
+  }
+): boolean {
+  // console.log(source1, source2);
+  const {ignoreKeysList, debug, level} = config;
+  let isEqual = false;
+  let notEqualKey: string | number | undefined;
   if (Array.isArray(source1) && Array.isArray(source2)) {
-    if (source1.length !== source2.length) {
-      return false;
+    const length1 = source1.length;
+    const length2 = source2.length;
+    /** make sure source1 is larger or equal than source2 */
+    if (length2 > length1) {
+      return deepEqual(source2, source1, config);
     }
-    return source1.every((it, index) => {
+    /** find item not equal */
+    const item = source1.find((it, index) => {
       const {ignore, ignoreKeysList: newIgnoreKeysList} = matchIgnoreKeys(index, ignoreKeysList);
       if (ignore) {
-        return true;
+        return false;
       }
-      return deepEqual(it, source2[index], newIgnoreKeysList);
+      const equal = deepEqual(it, source2[index], {
+        ignoreKeysList: newIgnoreKeysList,
+        debug,
+        level: level + 1,
+      });
+      if (!equal) {
+        notEqualKey = index;
+      }
+      return !equal;
     });
+    isEqual = !Boolean(item);
   } else if (isPlainObject(source1) && isPlainObject(source2)) {
     const keys1 = Object.keys(source1);
     const keys2 = Object.keys(source2);
-    if (keys1.length !== keys2.length) {
-      return false;
+    const length1 = keys1.length;
+    const length2 = keys2.length;
+    /** make sure source1 is larger or equal than source2 */
+    if (length2 > length1) {
+      return deepEqual(source2, source1, config);
     }
-    return keys1.every(key => {
+    /** find item not equal */
+    const item = keys1.find(key => {
       const {ignore, ignoreKeysList: newIgnoreKeysList} = matchIgnoreKeys(key, ignoreKeysList);
       if (ignore) {
-        return true;
+        return false;
       }
-      return deepEqual(source1[key], source2[key], newIgnoreKeysList);
+      const equal = deepEqual(source1[key], source2[key], {
+        ignoreKeysList: newIgnoreKeysList,
+        debug,
+        level: level + 1,
+      });
+      if (!equal) {
+        notEqualKey = key;
+      }
+      return !equal;
     });
+    isEqual = !Boolean(item);
   } else if (isDate(source1) && isDate(source2)) {
-    return (source1 as Date).getSeconds() === (source2 as Date).getSeconds();
+    isEqual = (source1 as Date).getSeconds() === (source2 as Date).getSeconds();
   } else {
-    return source1 === source2;
+    isEqual = source1 === source2;
   }
+  if (debug && !isEqual && notEqualKey !== undefined) {
+    console.log(notEqualKey);
+  }
+  return isEqual;
 }
 
 export function overrideObj(to: {[key: string]: any}, from: {[key: string]: any}) {
