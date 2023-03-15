@@ -200,3 +200,13 @@ export function getQuery(key?: string, oneValue?: boolean, search?: string) {
     suffix,
   ].join('');
 }
+
+export function removeLastSlash(pathname: string) {
+  if (!pathname) {
+    return '';
+  }
+  if (pathname.endsWith('/')) {
+    return pathname.substring(0, pathname.length - 1);
+  }
+  return pathname;
+}
