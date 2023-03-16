@@ -93,8 +93,8 @@ export function testDeepEequal() {
           dataset: 'ExperienceInsights',
           metrics: ['AppTotalUserEvents'],
           interval: '2022-12-19T00:00:00+05:30/2022-12-19T23:59:59+05:30',
-          // groupBy: ['m3.dv.n', 'CITY'],
-          groupBy: ['m3.dv.n', 'CITY1'],
+          groupBy: ['m3.dv.n', 'CITY'],
+          // groupBy: ['m3.dv.n', 'CITY1'],
           orderBy: 'desc',
           sortBy: [
             {
@@ -115,8 +115,7 @@ export function testDeepEequal() {
           dataset: 'ExperienceInsights',
           metrics: ['AppTotalUserEvents'],
           interval: '2022-12-19T00:00:00+05:30/2022-12-19T23:59:59+05:30',
-          // groupBy: ['GEO', 'CITY'],
-          groupBy: ['GEO', 'CITY2'],
+          groupBy: ['GEO', 'CITY'],
           orderBy: 'desc',
           sortBy: [
             {
@@ -130,12 +129,20 @@ export function testDeepEequal() {
         },
       ],
     };
+    const ignoreKeysList = [
+      ['queries', 0, 'interval'],
+      ['queries', 0, 'groupBy', 0],
+    ];
     assert.ok(
       deepEqual(payload, payload2, {
-        ignoreKeysList: [
-          ['queries', 0, 'interval'],
-          ['queries', 0, 'groupBy', 0],
-        ],
+        ignoreKeysList,
+        debug: true,
+      })
+    );
+    // test if ignoreKeysList is effected
+    assert.ok(
+      deepEqual(payload, payload2, {
+        ignoreKeysList,
         debug: true,
       })
     );

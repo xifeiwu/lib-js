@@ -218,7 +218,7 @@ function matchIgnoreKeys(
       return sum;
     }
     if (key === it[0]) {
-      it.shift();
+      it = it.slice(1);
       if (it.length === 0) {
         ignore = true;
       }
