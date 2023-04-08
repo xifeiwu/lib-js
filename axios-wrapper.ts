@@ -30,12 +30,12 @@ export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
   const instance = axios.create(defaultConfig);
   return async function (requestConfig: IRequestConfig) {
     const {url, urlParams, query, handleError} = requestConfig;
-    if (url && urlParams) {
-      requestConfig.url = toUrl({
-        path: url,
-        params: urlParams,
-        query
-      });
+    requestConfig.url = toUrl({
+      path: url,
+      params: urlParams,
+      query
+    });
+    if (urlParams) {
       delete requestConfig.urlParams;
     }
     try {
