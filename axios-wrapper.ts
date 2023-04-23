@@ -28,7 +28,7 @@ export interface IRequestConfig extends AxiosRequestConfig {
  */
 export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
   const instance = axios.create(defaultConfig);
-  return async function (requestConfig: IRequestConfig) {
+  return async function request<T>(requestConfig: IRequestConfig) {
     const {url, urlParams, query, handleError} = requestConfig;
     requestConfig.url = toUrl({
       path: url,
@@ -39,7 +39,7 @@ export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
       delete requestConfig.urlParams;
     }
     try {
-      return await instance.request(requestConfig);
+      return await instance.request<T>(requestConfig);
     } catch (err) {
       if (handleError) {
         handleError(err);

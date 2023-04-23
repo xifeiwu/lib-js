@@ -311,6 +311,8 @@ export function deepEqual(
   }
   if (debug && !isEqual && notEqualKey !== undefined) {
     console.log(notEqualKey);
+    // console.log(source1)
+    // console.log(source2)
   }
   return isEqual;
 }
