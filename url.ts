@@ -87,7 +87,7 @@ export function toUrl(config: {
     url = url.replace(reg, replacer);
   }
   if (query) {
-    url = `${url}?${encodeQueryString(query)}`;
+    url = `${url}${encodeQueryString(query, false)}`;
   }
   return url;
 }
