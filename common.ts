@@ -231,6 +231,8 @@ function matchIgnoreKeys(
     ignoreKeysList: newIgnoreKeysList,
   };
 }
+
+type Key = string | number;
 /**
  * deep compare two variable
  * @param source1
@@ -243,23 +245,34 @@ export function deepEqual(
   source1: any,
   source2: any,
   config: {
-    ignoreKeysList?: (string | number)[][];
     debug?: boolean;
-    level?: number;
+    maxPrintDepth?: number;
+    ignoreKeysList?: Key[][];
+    /** collect key from top to bottom */
+    keyStack?: Array<Key>;
+    depth?: number;
+  } = {},
+  globalState: {
+    maxDepth: number;
+    compareCnt: number;
+    unEqualKeyStack: Array<Key>;
   } = {
-    level: 0,
+    maxDepth: 0,
+    compareCnt: 0,
+    unEqualKeyStack: [],
   }
 ): boolean {
-  // console.log(source1, source2);
-  const {ignoreKeysList, debug, level} = config;
+  const {debug = false, maxPrintDepth = Number.NaN, ignoreKeysList, keyStack = [], depth = 0} = config;
+  globalState.maxDepth = Math.max(depth, globalState.maxDepth);
+  globalState.compareCnt++;
   let isEqual = false;
-  let notEqualKey: string | number | undefined;
+  let unEqualKey: string | number | undefined;
   if (Array.isArray(source1) && Array.isArray(source2)) {
     const length1 = source1.length;
     const length2 = source2.length;
     /** make sure source1 is larger or equal than source2 */
     if (length2 > length1) {
-      return deepEqual(source2, source1, config);
+      return deepEqual(source2, source1, config, globalState);
     }
     /** find item not equal */
     const item = source1.find((it, index) => {
@@ -267,13 +280,19 @@ export function deepEqual(
       if (ignore) {
         return false;
       }
-      const equal = deepEqual(it, source2[index], {
-        ignoreKeysList: newIgnoreKeysList,
-        debug,
-        level: level + 1,
-      });
+      const equal = deepEqual(
+        it,
+        source2[index],
+        {
+          ignoreKeysList: newIgnoreKeysList,
+          debug,
+          depth: depth + 1,
+          keyStack: keyStack.concat(index),
+        },
+        globalState
+      );
       if (!equal) {
-        notEqualKey = index;
+        unEqualKey = index;
       }
       return !equal;
     });
@@ -285,7 +304,7 @@ export function deepEqual(
     const length2 = keys2.length;
     /** make sure source1 is larger or equal than source2 */
     if (length2 > length1) {
-      return deepEqual(source2, source1, config);
+      return deepEqual(source2, source1, config, globalState);
     }
     /** find item not equal */
     const item = keys1.find(key => {
@@ -293,26 +312,52 @@ export function deepEqual(
       if (ignore) {
         return false;
       }
-      const equal = deepEqual(source1[key], source2[key], {
-        ignoreKeysList: newIgnoreKeysList,
-        debug,
-        level: level + 1,
-      });
+      const equal = deepEqual(
+        source1[key],
+        source2[key],
+        {
+          ignoreKeysList: newIgnoreKeysList,
+          debug,
+          depth: depth + 1,
+          keyStack: keyStack.concat(key),
+        },
+        globalState
+      );
       if (!equal) {
-        notEqualKey = key;
+        unEqualKey = key;
       }
       return !equal;
     });
     isEqual = !Boolean(item);
   } else if (isDate(source1) && isDate(source2)) {
-    isEqual = (source1 as Date).getSeconds() === (source2 as Date).getSeconds();
+    isEqual = (source1 as Date).getTime() === (source2 as Date).getTime();
   } else {
     isEqual = source1 === source2;
   }
-  if (debug && !isEqual && notEqualKey !== undefined) {
-    console.log(notEqualKey);
-    // console.log(source1)
-    // console.log(source2)
+  if (!isEqual) {
+    globalState.unEqualKeyStack.push(unEqualKey);
+    if (debug && depth === 0) {
+      const {maxDepth, compareCnt, unEqualKeyStack} = globalState;
+      const keyStack = unEqualKeyStack.reverse().slice(0, maxDepth);
+      console.log({maxDepth, compareCnt, keyStack});
+      const [v1, v2] = keyStack
+        .slice(0, Number.isNaN(maxPrintDepth) ? keyStack.length : maxPrintDepth)
+        .reduce<[any, any]>(
+          (sum, key) => {
+            let [obj1, obj2] = sum;
+            if (obj1 && obj1.hasOwnProperty(key)) {
+              obj1 = obj1[key];
+            }
+            if (obj2 && obj2.hasOwnProperty(key)) {
+              obj2 = obj2[key];
+            }
+            return [obj1, obj2];
+          },
+          [source1, source2]
+        );
+      console.log(v1);
+      console.log(v2);
+    }
   }
   return isEqual;
 }
