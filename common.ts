@@ -476,3 +476,10 @@ export function removeEmptyValue(obj: object) {
   });
   return obj;
 }
+
+export async function calDuration<T>(promise: Promise<T>) {
+  const start = Date.now();
+  const result = await promise;
+  const end = Date.now();
+  return {result, timeCost: end - start};
+}
