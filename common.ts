@@ -88,6 +88,7 @@ export function isArrayBuffer(val: any) {
 }
 
 export function isFormData(val: any) {
+  // @ts-ignore to make it useable on nodejs
   return typeof FormData !== 'undefined' && val instanceof FormData;
 }
 
@@ -102,6 +103,7 @@ export function isArrayBufferView(val: any) {
 }
 
 export function isURLSearchParams(val: any) {
+  // @ts-ignore to make it useable on nodejs
   return typeof URLSearchParams !== 'undefined' && val instanceof URLSearchParams;
 }
 
@@ -482,4 +484,9 @@ export async function calDuration<T>(promise: Promise<T>) {
   const result = await promise;
   const end = Date.now();
   return {result, timeCost: end - start};
+}
+export async function printDuration<T>(promise: Promise<T>, label: string) {
+  const {result, timeCost} = await calDuration(promise);
+  console.log(`${label}: ${timeCost}`);
+  return result;
 }
