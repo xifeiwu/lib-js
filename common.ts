@@ -462,7 +462,7 @@ export function pickProps(
   return res;
 }
 // 等待ms毫秒
-export async function waitMilliSeconds(ms: number) {
+export async function waitFor(ms: number) {
   return new Promise<void>(resolve => {
     setTimeout(() => {
       resolve();
