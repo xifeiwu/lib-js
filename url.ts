@@ -173,7 +173,7 @@ export function getQuery(key?: string, oneValue?: boolean, search?: string) {
  * @param args Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
  * @returns
  */
- export function normalizeUrl(...args: string[]) {
+export function normalizeUrl(...args: string[]) {
   args = args.filter(it => it.length > 0);
   const argLength = args.length;
   let prefix = '';

@@ -52,7 +52,7 @@ export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
 
 export function axiosFactory2(defaults: IRequestConfig = {}, config?: {}) {
   const request = axiosRequestFactory(defaults);
-  return async function (key: string, requestConfig?: IRequestConfig): Promise<AxiosResponse> {
+  return async function(key: string, requestConfig?: IRequestConfig): Promise<AxiosResponse> {
     const [method, pathname] = String(key).split(' ');
     const {params, headers} = (requestConfig ? requestConfig : {}) as IRequestConfig;
 

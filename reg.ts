@@ -24,7 +24,7 @@ export default function escapeStringRegexp(str: string) {
 
 /** to camel case */
 export function toCamelCase(str: string) {
-  return str.replace(/\s(\w)/g, function (_m, letter) {
+  return str.replace(/\s(\w)/g, function(_m, letter) {
     return letter.toUpperCase();
   });
 }

@@ -4,21 +4,21 @@ import {pathToRegexp} from 'path-to-regexp';
 export default function pathMatch(options: TokensToRegexpOptions) {
   options = options || {};
 
-  return function (path: string) {
-    var keys: Key[] = [];
-    var re = pathToRegexp(path, keys, options);
+  return function(path: string) {
+    const keys: Key[] = [];
+    const re = pathToRegexp(path, keys, options);
 
-    return function (pathname: string, params?: {[key: string]: string}) {
-      var m = re.exec(pathname);
-      if (!m) return false;
+    return function(pathname: string, params?: {[key: string]: string}) {
+      const m = re.exec(pathname);
+      if (!m) { return false; }
 
       params = params || {};
 
-      var key, param;
-      for (var i = 0; i < keys.length; i++) {
+      let key, param;
+      for (let i = 0; i < keys.length; i++) {
         key = keys[i];
         param = m[i + 1];
-        if (!param) continue;
+        if (!param) { continue; }
         params[key.name] = decodeURIComponent(param);
       }
 
