@@ -87,6 +87,22 @@ export function isArrayBuffer(val: any) {
   return toString.call(val) === '[object ArrayBuffer]';
 }
 
+/**
+ * Checking if the Uint8Array exists and if it does, it returns a function that checks if the
+ * thing passed in is an instance of Uint8Array
+ *
+ * @param {TypedArray}
+ *
+ * @returns {Array}
+ */
+// eslint-disable-next-line func-names
+export const isTypedArray = (TypedArray => {
+  // eslint-disable-next-line func-names
+  return thing => {
+    return TypedArray && thing instanceof TypedArray;
+  };
+})(typeof Uint8Array !== 'undefined' && Object.getPrototypeOf(Uint8Array));
+
 export function isFormData(val: any) {
   // @ts-ignore to make it useable on nodejs
   return typeof FormData !== 'undefined' && val instanceof FormData;
@@ -106,6 +122,15 @@ export function isURLSearchParams(val: any) {
   // @ts-ignore to make it useable on nodejs
   return typeof URLSearchParams !== 'undefined' && val instanceof URLSearchParams;
 }
+
+/**
+ * Determine if a value is a Stream
+ *
+ * @param {*} val The value to test
+ *
+ * @returns {boolean} True if value is a Stream, otherwise false
+ */
+export const isStream = val => isObject(val) && isFunction(val.pipe);
 
 export function startsWith(str: string, prefix: string) {
   return str.indexOf(prefix) === 0;
