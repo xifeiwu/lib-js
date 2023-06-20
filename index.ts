@@ -4,3 +4,4 @@ export * from './runtime';
 export * from './url';
 export * from './reg';
 export * from './dom';
+export * from './axios-wrapper';

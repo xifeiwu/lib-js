@@ -130,7 +130,7 @@ export function isURLSearchParams(val: any) {
  *
  * @returns {boolean} True if value is a Stream, otherwise false
  */
-export const isStream = val => isObject(val) && isFunction(val.pipe);
+// export const isStream = val => isObject(val) && isFunction(val.pipe);
 
 export function startsWith(str: string, prefix: string) {
   return str.indexOf(prefix) === 0;
