@@ -1,9 +1,9 @@
 import {isString, isNumber} from './common';
 
 /**
- * yyyy-mm-dd
- * yyyy-mm-dd hh:mm:ss.SSS
- * yyyy-mm-ddThh:mm:ss.SSS
+ * yyyy-MM-dd
+ * yyyy-MM-dd hh:mm:ss.SSS
+ * yyyy-MM-ddThh:mm:ss.SSS
  */
 export function parseDateString(val: string): Date {
   const valFixed = val.replace(/[-T]/g, m => (m === '-' ? '/' : ' ')).replace(/\.\d+/, '');
