@@ -1,5 +1,5 @@
 /** Just for internal use, this map is not the same as commonly used base64 map */
-const base64Map = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+_';
+export const base64Map = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+_';
 
 /** 3位16进制转为2位数64进制， */
 export function from16To64(str: string) {
