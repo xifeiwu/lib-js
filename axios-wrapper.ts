@@ -2,7 +2,7 @@ import axios, {AxiosRequestConfig, AxiosResponse, Method, AxiosInstance, AxiosDe
 import {toUrl} from './url';
 
 /** ajax请求相关参数 */
-export interface IRequestConfig extends AxiosRequestConfig {
+export interface IRequestConfig<T = any> extends AxiosRequestConfig<T> {
   /**
    * variable in path, support the format:
    * '/v1.0/{groupId}/memeber/{useId}'
