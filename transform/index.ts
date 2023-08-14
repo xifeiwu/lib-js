@@ -23,9 +23,9 @@ export function from16To64(str: string) {
 
 /** 2位数64进制转为3位16进制， */
 export function from64To16(str: string) {
-    if (str.length % 2 !== 0) {
-      throw new Error(`length of base16 string should be devided by 3`);
-    }
+  if (str.length % 2 !== 0) {
+    throw new Error(`length of base16 string should be devided by 3`);
+  }
   const length = str.length;
   let end = length;
   let res: string = '';
