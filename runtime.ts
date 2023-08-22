@@ -59,12 +59,12 @@ export function numberToString(
   return s;
 }
 
-export async function blobToText(blob: Blob) {
+export async function blobToArrayBuffer(blob: Blob) {
   const reader = new FileReader();
-  return new Promise((resolve, reject) => {
-    reader.readAsText(blob);
+  return new Promise<ArrayBuffer>((resolve, reject) => {
+    reader.readAsArrayBuffer(blob);
     reader.onload = () => {
-      const result = reader.result;
+      const result = reader.result as ArrayBuffer;
       resolve(result);
     };
     reader.onerror = e => {
@@ -73,12 +73,12 @@ export async function blobToText(blob: Blob) {
   });
 }
 
-export async function blobToArrayBuffer(blob: Blob) {
+export async function blobToText(blob: Blob) {
   const reader = new FileReader();
-  return new Promise((resolve, reject) => {
-    reader.readAsArrayBuffer(blob);
+  return new Promise<string>((resolve, reject) => {
+    reader.readAsText(blob);
     reader.onload = () => {
-      const result = reader.result;
+      const result = reader.result as string;
       resolve(result);
     };
     reader.onerror = e => {
@@ -89,10 +89,10 @@ export async function blobToArrayBuffer(blob: Blob) {
 
 export async function blobToDataURL(blob: Blob) {
   const reader = new FileReader();
-  return new Promise((resolve, reject) => {
+  return new Promise<string>((resolve, reject) => {
     reader.readAsDataURL(blob);
     reader.onload = () => {
-      const result = reader.result;
+      const result = reader.result as string;
       resolve(result);
     };
     reader.onerror = e => {
