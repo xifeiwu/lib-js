@@ -101,6 +101,11 @@ export async function blobToDataURL(blob: Blob) {
   });
 }
 
+/**
+ * @deprecated
+ * readAsBinaryString was once removed from the File API specification, but re-introduced for backward compatibility.
+ * Using FileReader.readAsArrayBuffer() is recommended.
+ */
 export async function blobToBinaryString(blob: Blob) {
   const reader = new FileReader();
   return new Promise((resolve, reject) => {
