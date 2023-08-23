@@ -33,7 +33,7 @@ export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
     requestConfig.url = toUrl({
       path: url,
       params: urlParams,
-      query
+      query,
     });
     if (urlParams) {
       delete requestConfig.urlParams;
@@ -50,9 +50,30 @@ export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
   };
 }
 
+export interface IPath {
+  url: string;
+  query?: {[key: string]: string | string[] | boolean | number | undefined};
+  urlParams?: {
+    [key: string]: string;
+  };
+}
+export function interceptor4Path<Config extends IPath>(config: Config) {
+  const {url, urlParams, query} = config;
+  const newUrl = toUrl({
+    path: url,
+    params: urlParams,
+    query,
+  });
+  config.url = newUrl;
+  if (urlParams) {
+    delete config.urlParams;
+  }
+  return config;
+}
+
 export function axiosFactory2(defaults: IRequestConfig = {}, config?: {}) {
   const request = axiosRequestFactory(defaults);
-  return async function(key: string, requestConfig?: IRequestConfig): Promise<AxiosResponse> {
+  return async function (key: string, requestConfig?: IRequestConfig): Promise<AxiosResponse> {
     const [method, pathname] = String(key).split(' ');
     const {params, headers} = (requestConfig ? requestConfig : {}) as IRequestConfig;
 
