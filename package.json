@@ -8,8 +8,6 @@
   },
   "author": "",
   "license": "ISC",
-  "dependencies": {
-    "@types/axios": "^0.14.0"
-  },
+  "dependencies": {},
   "devDependencies": {}
 }
