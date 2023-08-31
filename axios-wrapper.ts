@@ -1,57 +1,53 @@
-// import axios, {AxiosRequestConfig, AxiosResponse, Method, AxiosInstance, AxiosDefaults} from 'axios';
 import {toUrl} from './url';
 
 export interface IPath {
-  url: string;
+  url?: string;
   query?: {[key: string]: string | string[] | boolean | number | undefined};
+  /**
+   * variable in path, support the format:
+   * '/v1.0/{groupId}/memeber/{useId}'
+   * or
+   * '/v1.0/:groupId/memeber/:useId'
+   */
   urlParams?: {
     [key: string]: string;
   };
+  /**
+   * show error message by antd.message or not
+   * default is false, as it is better not show error message than show an unexpected message to user.
+   */
+  // showErrorMessage?: boolean;
+  // handleError?: (error) => void;
 }
-export type IRequestConfig<T> = IPath & T;
-export function interceptor4Path<Config extends IPath>(config: Config) {
-  const {url, urlParams, query} = config;
-  const newUrl = toUrl({
-    path: url,
-    params: urlParams,
-    query,
-  });
-  config.url = newUrl;
-  if (urlParams) {
-    delete config.urlParams;
-  }
-  return config;
-}
+export type GeneralRequestConfig<T> = IPath & T;
 
-/** ajax请求相关参数 */
-// export interface IRequestConfig<T = any> extends AxiosRequestConfig<T> {
-//   /**
-//    * variable in path, support the format:
-//    * '/v1.0/{groupId}/memeber/{useId}'
-//    * or
-//    * '/v1.0/:groupId/memeber/:useId'
-//    */
-//   urlParams?: {
-//     [key: string]: string;
-//   };
-//   query?: {
-//     [key: string]: string[] | string | number | boolean | undefined;
-//   };
-//   /**
-//    * show error message by antd.message or not
-//    * default is false, as it is better not show error message than show an unexpected message to user.
-//    */
-//   // showErrorMessage?: boolean;
-//   handleError?: (error) => void;
+// export function requestInterceptor4Path<Config extends IPath>(config: Config) {
+//   const {url, urlParams, query} = config;
+//   if (!url) {
+//     return config;
+//   }
+//   const newUrl = toUrl({
+//     path: url,
+//     params: urlParams,
+//     query,
+//   });
+//   config.url = newUrl;
+//   if (urlParams) {
+//     delete config.urlParams;
+//   }
+//   return config;
 // }
 
-/**
- * generate custom axios request
- */
+// import axios, {AxiosRequestConfig} from 'axios';
+// import {GeneralRequestConfig, toUrl} from '@modules/lib/fe';
+// export type IRequestConfig = GeneralRequestConfig<AxiosRequestConfig>;
+// /**
+//  * generate custom axios request
+//  */
 // export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
 //   const instance = axios.create(defaultConfig);
 //   return async function request<T>(requestConfig: IRequestConfig) {
-//     const {url, urlParams, query, handleError} = requestConfig;
+//     const {url, urlParams, query} = requestConfig;
 //     requestConfig.url = toUrl({
 //       path: url,
 //       params: urlParams,
@@ -63,11 +59,7 @@ export function interceptor4Path<Config extends IPath>(config: Config) {
 //     try {
 //       return await instance.request<T>(requestConfig);
 //     } catch (err) {
-//       if (handleError) {
-//         handleError(err);
-//       } else {
-//         throw err;
-//       }
+//       throw err;
 //     }
 //   };
 // }
