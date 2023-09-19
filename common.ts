@@ -1,3 +1,5 @@
+import {base64Map} from './transform';
+
 const toString = Object.prototype.toString;
 
 export function isNumber(val: any) {
@@ -280,10 +282,12 @@ export function deepEqual(
     depth?: number;
   } = {},
   globalState: {
-    maxDepth: number;
-    compareCnt: number;
-    unEqualKeyStack: Array<Key>;
+    refer?: 'larger' | 'first',
+    maxDepth?: number;
+    compareCnt?: number;
+    unEqualKeyStack?: Array<Key>;
   } = {
+    refer: 'larger',
     maxDepth: 0,
     compareCnt: 0,
     unEqualKeyStack: [],
@@ -298,7 +302,7 @@ export function deepEqual(
     const length1 = source1.length;
     const length2 = source2.length;
     /** make sure source1 is larger or equal than source2 */
-    if (length2 > length1) {
+    if (globalState.refer === 'larger' && length2 > length1) {
       return deepEqual(source2, source1, config, globalState);
     }
     /** find item not equal */
@@ -330,7 +334,7 @@ export function deepEqual(
     const length1 = keys1.length;
     const length2 = keys2.length;
     /** make sure source1 is larger or equal than source2 */
-    if (length2 > length1) {
+    if (globalState.refer === 'larger' && length2 > length1) {
       return deepEqual(source2, source1, config, globalState);
     }
     /** find item not equal */
@@ -429,7 +433,7 @@ export function throttle<T extends (...args: any[]) => void>(
     last_exec = curr;
     fn.apply(context, args);
   }
-  return function(...args_: any[]) {
+  return function (...args_: any[]) {
     curr = +new Date();
     // @ts-ignore
     context = this as any;
@@ -514,4 +518,23 @@ export async function printDuration<T>(promise: Promise<T>, label: string) {
   const {result, timeCost} = await calDuration(promise);
   console.log(`${label}: ${timeCost}`);
   return result;
+}
+
+export function getRandomInt(max: number) {
+  return Math.floor(Math.random() * max);
+}
+export function uuid(targetLength: number = 32) {
+  /** use timestamp ad part content to avoid duplicate id */
+  const timeStr = Date.now().toString(16);
+  const minRandomLength = 10;
+  const needAppendTime = timeStr.length + minRandomLength < targetLength;
+  const randomLength = needAppendTime ? targetLength - timeStr.length : targetLength;
+  const timeSuffix = needAppendTime ? timeStr : '';
+  return (
+    Array(randomLength)
+      .fill(0)
+      .map(it => getRandomInt(base64Map.length))
+      .map(index => base64Map[index])
+      .join('') + timeSuffix
+  );
 }
