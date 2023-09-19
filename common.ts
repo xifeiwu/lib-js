@@ -261,6 +261,19 @@ function matchIgnoreKeys(
   };
 }
 
+interface GlobalState {
+  refer?: 'larger' | 'first',
+  maxDepth?: number;
+  compareCnt?: number;
+  unEqualKeyStack?: Array<Key>;
+}
+const defaultGlobalState: GlobalState = {
+  refer: 'larger',
+  maxDepth: 0,
+  compareCnt: 0,
+  unEqualKeyStack: [],
+};
+
 type Key = string | number;
 /**
  * deep compare two variable
@@ -281,12 +294,7 @@ export function deepEqual(
     keyStack?: Array<Key>;
     depth?: number;
   } = {},
-  globalState: {
-    refer?: 'larger' | 'first',
-    maxDepth?: number;
-    compareCnt?: number;
-    unEqualKeyStack?: Array<Key>;
-  } = {
+  globalState: GlobalState = {
     refer: 'larger',
     maxDepth: 0,
     compareCnt: 0,
@@ -294,6 +302,7 @@ export function deepEqual(
   }
 ): boolean {
   const {debug = false, maxPrintDepth = Number.NaN, ignoreKeysList, keyStack = [], depth = 0} = config;
+  globalState = Object.assign({...defaultGlobalState}, globalState);
   globalState.maxDepth = Math.max(depth, globalState.maxDepth);
   globalState.compareCnt++;
   let isEqual = false;
