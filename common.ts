@@ -1,0 +1,8 @@
+/** function can be used on both fe and node */
+export * from './utils';
+export * from './date';
+export * from './url';
+export * from './reg';
+export * from './dom';
+export * from './axios-wrapper';
+export * from './types';
