@@ -1,4 +1,4 @@
-import {isNumber, isString} from './common';
+import {isNumber, isString} from './utils';
 
 export function isImage(fileName: string) {
   const fileNameArr = fileName.split('.');

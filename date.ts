@@ -1,4 +1,4 @@
-import {isString, isNumber} from './common';
+import {isString, isNumber} from './utils';
 
 /**
  * yyyy-MM-dd

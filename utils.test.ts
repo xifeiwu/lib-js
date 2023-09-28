@@ -1,6 +1,6 @@
 import {ok, deepStrictEqual} from 'assert';
 import * as assert from 'assert';
-import {deepEqual, isPlainObject, overrideObj} from './common';
+import {deepEqual, isPlainObject, overrideObj} from './utils';
 
 export function testIsPlainObject() {
   console.log(isPlainObject({}));

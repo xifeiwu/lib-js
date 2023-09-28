@@ -1,4 +1,4 @@
-import {isPlainObject, isString} from './common';
+import {isPlainObject, isString} from './utils';
 
 interface IUrl {
   protocol: string; // => "http:"
