@@ -55,25 +55,22 @@ export function encodeQueryString(
 }
 
 export function toUrl(config: {
-  path: string;
+  path?: string;
   params?: {
     [key: string]: string;
   };
   query?: {[key: string]: string | string[] | boolean | number | undefined};
 }) {
   const {path, params, query} = config;
+  if (!isString(path)) {
+    return '';
+  }
   let url = path;
   if (isPlainObject(params)) {
     const reg = new RegExp('/{([^}]*)}|/:([^/]*)', 'g');
     const replacer = (_match: string, p1: string, p2: string) => {
       const p = p1 ? p1 : p2 ? p2 : '';
-      if (
-        !(
-          params as {
-            [key: string]: string;
-          }
-        ).hasOwnProperty(p)
-      ) {
+      if (!Object.prototype.hasOwnProperty.call(params, p)) {
         // return match;
         throw new Error(`${p} is not found in params`);
       }
