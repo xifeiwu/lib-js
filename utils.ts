@@ -262,16 +262,20 @@ function matchIgnoreKeys(
 }
 
 interface GlobalState {
-  refer?: 'larger' | 'first',
-  maxDepth?: number;
+  /** use which one as refer, default is first one */
+  refer?: 'larger' | 'first';
+  /** count of compare action */
   compareCnt?: number;
+  /** stack used to store unequal key */
   unEqualKeyStack?: Array<Key>;
+  /** record max compared depth of object */
+  maxDepth?: number;
 }
 const defaultGlobalState: GlobalState = {
   refer: 'larger',
-  maxDepth: 0,
   compareCnt: 0,
   unEqualKeyStack: [],
+  maxDepth: 0,
 };
 
 type Key = string | number;
@@ -287,18 +291,22 @@ export function deepEqual(
   source1: any,
   source2: any,
   config: {
-    debug?: boolean;
-    maxPrintDepth?: number;
+    /** ignored keys during compare */
     ignoreKeysList?: Key[][];
     /** collect key from top to bottom */
     keyStack?: Array<Key>;
+    /** current compared depth of object */
     depth?: number;
+    /** will print compare status(such as keyStack) if in debug mode */
+    debug?: boolean;
+    /** used when you do not want to print all keyStack */
+    maxPrintDepth?: number;
   } = {},
   globalState: GlobalState = {
     refer: 'larger',
-    maxDepth: 0,
     compareCnt: 0,
     unEqualKeyStack: [],
+    maxDepth: 0,
   }
 ): boolean {
   const {debug = false, maxPrintDepth = Number.NaN, ignoreKeysList, keyStack = [], depth = 0} = config;
