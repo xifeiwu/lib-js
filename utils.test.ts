@@ -139,14 +139,81 @@ export function testDeepEequal() {
         debug: true,
       })
     );
-    // test if ignoreKeysList is effected
+    // test whether ignoreKeysList is effected during the previous compare
     assert.ok(
       deepEqual(payload, payload2, {
         ignoreKeysList,
         debug: true,
       })
     );
+    assert.ok(
+      deepEqual(payload, payload2, {
+        useKeysOfObject: {
+          queries: {
+            0: {
+              type: null,
+            },
+          },
+        },
+        debug: true,
+      })
+    );
   };
+
+  function testUseKeyOfObject() {
+    const payload1 = {
+      queries: [
+        {
+          type: 'multi-group-by',
+          dataset: 'ExperienceInsights',
+          metrics: ['EndedPlays', 'UniqueDevices'],
+          interval: '2023-11-06T00:00:00+02:00/2023-11-12T23:59:59+02:00',
+          granularity: 'ALL',
+          filter: [],
+          limit: 200,
+          groupBy: ['m3.dv.n'],
+          orderBy: 'desc',
+          sortBy: [{metric: 'EndedPlays', order: 'desc'}],
+          options: {withTotals: true},
+          isLiveMode: false,
+          metricFilter: [{type: 'bound', dimension: 'LifeVPFPlayingTimeMs', upper: 3000000, lower: 600000}],
+        },
+      ],
+    };
+    const payload2 = {
+      queries: [
+        {
+          type: 'multi-group-by',
+          dataset: 'ExperienceInsights',
+          metrics: ['EndedPlays', 'UniqueDevices'],
+          interval: '2023-11-06T00:00:00+02:00/2023-11-12T23:59:59+02:00',
+          granularity: 'ALL',
+          filter: [],
+          limit: 200,
+          groupBy: ['m3.dv.n'],
+          orderBy: 'desc',
+          sortBy: [{metric: 'EndedPlays', order: 'desc'}],
+          options: {withTotals: true},
+          isLiveMode: false,
+          /** different here */
+          metricFilter: [{type: 'bound', dimension: 'LifeVPFPlayingTimeMs', upper: 300000, lower: 60000}],
+        },
+      ],
+    };
+    assert.ok(
+      deepEqual(payload1, payload2, {
+        // useKeysOfObject: {
+        //   queries: {
+        //     0: {
+        //       type: null,
+        //     },
+        //   },
+        // },
+        debug: true,
+      })
+    );
+  }
   simpleTest();
   testDeepEqualWithIgnore();
+  testUseKeyOfObject();
 }

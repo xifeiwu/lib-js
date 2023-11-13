@@ -277,7 +277,23 @@ const defaultGlobalState: GlobalState = {
   unEqualKeyStack: [],
   maxDepth: 0,
 };
-
+export interface DeepEqualConfig {
+  /** only use keys of object during compare */
+  useKeysOfObject?: KeyObject | null;
+  /** ignored keys during compare */
+  ignoreKeysList?: Key[][];
+  /** collect key from top to bottom */
+  keyStack?: Array<Key>;
+  /** current compared depth of object */
+  depth?: number;
+  /** will print compare status(such as keyStack) if in debug mode */
+  debug?: boolean;
+  /** used when you do not want to print all keyStack */
+  maxPrintDepth?: number;
+}
+interface KeyObject {
+  [key: string]: KeyObject | null;
+}
 type Key = string | number;
 /**
  * deep compare two variable
@@ -290,18 +306,7 @@ type Key = string | number;
 export function deepEqual(
   source1: any,
   source2: any,
-  config: {
-    /** ignored keys during compare */
-    ignoreKeysList?: Key[][];
-    /** collect key from top to bottom */
-    keyStack?: Array<Key>;
-    /** current compared depth of object */
-    depth?: number;
-    /** will print compare status(such as keyStack) if in debug mode */
-    debug?: boolean;
-    /** used when you do not want to print all keyStack */
-    maxPrintDepth?: number;
-  } = {},
+  config: DeepEqualConfig = {},
   globalState: GlobalState = {
     refer: 'larger',
     compareCnt: 0,
@@ -309,8 +314,18 @@ export function deepEqual(
     maxDepth: 0,
   }
 ): boolean {
-  const {debug = false, maxPrintDepth = Number.NaN, ignoreKeysList, keyStack = [], depth = 0} = config;
-  globalState = Object.assign({...defaultGlobalState}, globalState);
+  const {
+    debug = false,
+    maxPrintDepth = Number.NaN,
+    useKeysOfObject,
+    ignoreKeysList,
+    keyStack = [],
+    depth = 0,
+  } = config;
+  if (depth === 0) {
+    /** fullfill default value for globalState at first */
+    globalState = Object.assign({...defaultGlobalState}, globalState);
+  }
   globalState.maxDepth = Math.max(depth, globalState.maxDepth);
   globalState.compareCnt++;
   let isEqual = false;
@@ -322,28 +337,43 @@ export function deepEqual(
     if (globalState.refer === 'larger' && length2 > length1) {
       return deepEqual(source2, source1, config, globalState);
     }
+    const includeKeys = useKeysOfObject ? Object.keys(useKeysOfObject) : null;
     /** find item not equal */
-    const item = source1.find((it, index) => {
-      const {ignore, ignoreKeysList: newIgnoreKeysList} = matchIgnoreKeys(index, ignoreKeysList);
-      if (ignore) {
-        return false;
-      }
-      const equal = deepEqual(
-        it,
-        source2[index],
-        {
-          ignoreKeysList: newIgnoreKeysList,
-          debug,
-          depth: depth + 1,
-          keyStack: keyStack.concat(index),
-        },
-        globalState
-      );
-      if (!equal) {
-        unEqualKey = index;
-      }
-      return !equal;
-    });
+    const item = source1
+      .map((it, index) => {
+        if (includeKeys === null) {
+          return {it, index};
+        } else {
+          if (includeKeys.includes(String(index))) {
+            return {it, index};
+          } else {
+            return null;
+          }
+        }
+      })
+      .filter(it => it)
+      .find(({it, index}) => {
+        const {ignore, ignoreKeysList: newIgnoreKeysList} = matchIgnoreKeys(index, ignoreKeysList);
+        if (ignore) {
+          return false;
+        }
+        const equal = deepEqual(
+          it,
+          source2[index],
+          {
+            useKeysOfObject: includeKeys ? useKeysOfObject[index] : null,
+            ignoreKeysList: newIgnoreKeysList,
+            debug,
+            depth: depth + 1,
+            keyStack: keyStack.concat(index),
+          },
+          globalState
+        );
+        if (!equal) {
+          unEqualKey = index;
+        }
+        return !equal;
+      });
     isEqual = !Boolean(item);
   } else if (isPlainObject(source1) && isPlainObject(source2)) {
     const keys1 = Object.keys(source1);
@@ -354,28 +384,32 @@ export function deepEqual(
     if (globalState.refer === 'larger' && length2 > length1) {
       return deepEqual(source2, source1, config, globalState);
     }
+    const includeKeys = useKeysOfObject ? Object.keys(useKeysOfObject) : null;
     /** find item not equal */
-    const item = keys1.find(key => {
-      const {ignore, ignoreKeysList: newIgnoreKeysList} = matchIgnoreKeys(key, ignoreKeysList);
-      if (ignore) {
-        return false;
-      }
-      const equal = deepEqual(
-        source1[key],
-        source2[key],
-        {
-          ignoreKeysList: newIgnoreKeysList,
-          debug,
-          depth: depth + 1,
-          keyStack: keyStack.concat(key),
-        },
-        globalState
-      );
-      if (!equal) {
-        unEqualKey = key;
-      }
-      return !equal;
-    });
+    const item = keys1
+      .filter(key => (includeKeys === null ? true : includeKeys.includes(key)))
+      .find(key => {
+        const {ignore, ignoreKeysList: newIgnoreKeysList} = matchIgnoreKeys(key, ignoreKeysList);
+        if (ignore) {
+          return false;
+        }
+        const equal = deepEqual(
+          source1[key],
+          source2[key],
+          {
+            useKeysOfObject: includeKeys ? useKeysOfObject[key] : null,
+            ignoreKeysList: newIgnoreKeysList,
+            debug,
+            depth: depth + 1,
+            keyStack: keyStack.concat(key),
+          },
+          globalState
+        );
+        if (!equal) {
+          unEqualKey = key;
+        }
+        return !equal;
+      });
     isEqual = !Boolean(item);
   } else if (isDate(source1) && isDate(source2)) {
     isEqual = (source1 as Date).getTime() === (source2 as Date).getTime();
@@ -386,7 +420,7 @@ export function deepEqual(
     globalState.unEqualKeyStack.push(unEqualKey);
     if (debug && depth === 0) {
       const {maxDepth, compareCnt, unEqualKeyStack} = globalState;
-      const keyStack = unEqualKeyStack.reverse().slice(0, maxDepth);
+      const keyStack = unEqualKeyStack.reverse();
       console.log({maxDepth, compareCnt, keyStack});
       const [v1, v2] = keyStack
         .slice(0, Number.isNaN(maxPrintDepth) ? keyStack.length : maxPrintDepth)
