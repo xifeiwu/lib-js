@@ -1,5 +1,3 @@
-import {toUrl} from './url';
-
 export interface IPath {
   url?: string;
   query?: {[key: string]: string | string[] | boolean | number | undefined};
@@ -21,23 +19,11 @@ export interface IPath {
 }
 export type GeneralRequestConfig<T> = IPath & T;
 
-// export function requestInterceptor4Path<Config extends IPath>(config: Config) {
-//   const {url, urlParams, query} = config;
-//   if (!url) {
-//     return config;
-//   }
-//   const newUrl = toUrl({
-//     path: url,
-//     params: urlParams,
-//     query,
-//   });
-//   config.url = newUrl;
-//   if (urlParams) {
-//     delete config.urlParams;
-//   }
-//   return config;
-// }
-
+/**
+ * Change: remove axios from lib/fe to avoid install axios on every project use this common lib.
+ * Here just describe modified type to handle urlParams which not existed in axios.
+ * In order to use this type and logic, you need to import the following logic to your project's service layer.
+ */
 // import axios, {AxiosRequestConfig} from 'axios';
 // import {GeneralRequestConfig, toUrl} from '@modules/lib/fe';
 // export type IRequestConfig = GeneralRequestConfig<AxiosRequestConfig>;
@@ -62,4 +48,22 @@ export type GeneralRequestConfig<T> = IPath & T;
 //       throw err;
 //     }
 //   };
+// }
+
+/** A request interceptor to handle url */
+// export function requestInterceptor4Path<Config extends IPath>(config: Config) {
+//   const {url, urlParams, query} = config;
+//   if (!url) {
+//     return config;
+//   }
+//   const newUrl = toUrl({
+//     path: url,
+//     params: urlParams,
+//     query,
+//   });
+//   config.url = newUrl;
+//   if (urlParams) {
+//     delete config.urlParams;
+//   }
+//   return config;
 // }
