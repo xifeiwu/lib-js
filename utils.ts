@@ -125,6 +125,10 @@ export function isURLSearchParams(val: any) {
   return typeof URLSearchParams !== 'undefined' && val instanceof URLSearchParams;
 }
 
+export function hasOwnProperty(obj, prop) {
+  return Object.prototype.hasOwnProperty.call(obj, prop);
+}
+
 /**
  * Determine if a value is a Stream
  *
@@ -426,12 +430,19 @@ export function deepEqual(
         .slice(0, Number.isNaN(maxPrintDepth) ? keyStack.length : maxPrintDepth)
         .reduce<[any, any]>(
           (sum, key) => {
-            let [obj1, obj2] = sum;
-            if (obj1 && isObject(obj1) && obj1.hasOwnProperty(key)) {
-              obj1 = obj1[key];
+            if (key === undefined) {
+              return sum;
             }
-            if (obj2 && isObject(obj2) && obj2.hasOwnProperty(key)) {
+            let [obj1, obj2] = sum;
+            if (obj1 && isObject(obj1) && hasOwnProperty(obj1, key)) {
+              obj1 = obj1[key];
+            } else {
+              obj1 = undefined;
+            }
+            if (obj2 && isObject(obj2) && hasOwnProperty(obj2, key)) {
               obj2 = obj2[key];
+            } else {
+              obj2 = undefined;
             }
             return [obj1, obj2];
           },

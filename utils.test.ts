@@ -217,3 +217,17 @@ export function testDeepEequal() {
   testDeepEqualWithIgnore();
   testUseKeyOfObject();
 }
+
+export function testKeyStack() {
+  const s1 = {
+    url: '/v1.0/metrics/user-defined',
+    method: 'post',
+    query: {mode: 'app'},
+  };
+  const s2 = {
+    method: 'post',
+    url: '/v1.0/metrics/user-defined',
+    query: {mode: 'app', forceUpdate: 'true'},
+  };
+  deepEqual(s1, s2, {debug: true});
+}
