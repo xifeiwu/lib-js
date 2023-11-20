@@ -430,7 +430,7 @@ export function deepEqual(
             if (obj1 && isObject(obj1) && obj1.hasOwnProperty(key)) {
               obj1 = obj1[key];
             }
-            if (obj2 && isObject(obj1) && obj2.hasOwnProperty(key)) {
+            if (obj2 && isObject(obj2) && obj2.hasOwnProperty(key)) {
               obj2 = obj2[key];
             }
             return [obj1, obj2];
