@@ -342,46 +342,7 @@ export function deepEqual(
   const includeKeys = includeObjectKeys ? Object.keys(includeObjectKeys) : null;
   /** only use exclude keys when include keys is not set */
   const excludeKeys = includeKeys === null && excludeObjectKeys ? Object.keys(excludeObjectKeys) : null;
-  if (Array.isArray(source1) && Array.isArray(source2)) {
-    const keys1 = Object.keys(source1);
-    const keys2 = Object.keys(source2);
-    const length1 = keys1.length;
-    const length2 = keys2.length;
-    /** make sure source1 is larger or equal than source2 */
-    if (globalState.refer === 'larger' && length2 > length1) {
-      return deepEqual(source2, source1, config, globalState);
-    }
-    /** find item not equal */
-    const item = keys1
-      .filter(key => {
-        if (excludeKeys) {
-          return !excludeKeys.includes(key);
-        } else if (includeKeys) {
-          return includeKeys.includes(key);
-        } else {
-          return true;
-        }
-      })
-      .find(key => {
-        const equal = deepEqual(
-          source1[key],
-          source2[key],
-          {
-            includeObjectKeys: includeKeys ? includeObjectKeys[key] : null,
-            excludeObjectKeys: excludeKeys ? excludeObjectKeys[key] : null,
-            debug,
-            depth: depth + 1,
-            keyStack: keyStack.concat(key),
-          },
-          globalState
-        );
-        if (!equal) {
-          unEqualKey = key;
-        }
-        return !equal;
-      });
-    isEqual = !Boolean(item);
-  } else if (isPlainObject(source1) && isPlainObject(source2)) {
+  if (isObject(source1) && isObject(source2)) {
     const keys1 = Object.keys(source1);
     const keys2 = Object.keys(source2);
     const length1 = keys1.length;
