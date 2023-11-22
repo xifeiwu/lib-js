@@ -1,6 +1,6 @@
 import {ok, deepStrictEqual} from 'assert';
 import * as assert from 'assert';
-import {deepEqual, isPlainObject, overrideObj} from './utils';
+import {FilterKeyType, deepEqual, isPlainObject, overrideObj} from './utils';
 
 export function testIsPlainObject() {
   console.log(isPlainObject({}));
@@ -83,7 +83,7 @@ export function testDeepEequal() {
     const source3 = {a: 1, b: [2, 5], c: 4};
     assert.ok(deepEqual(source1, source2));
     assert.ok(!deepEqual(source2, source3, {debug: false}));
-    assert.ok(deepEqual(source2, source3, {ignoreKeysList: [['b', 1]]}));
+    assert.ok(deepEqual(source2, source3, {excludeObjectKeys: {b: {1: null}}}));
   };
   const testDeepEqualWithIgnore = () => {
     const payload = {
@@ -129,26 +129,30 @@ export function testDeepEequal() {
         },
       ],
     };
-    const ignoreKeysList = [
-      ['queries', 0, 'interval'],
-      ['queries', 0, 'groupBy', 0],
-    ];
+    const excludeKeysOfObject: FilterKeyType = {
+      queries: [{interval: null, groupBy: [0]}],
+    };
+    // [
+    //   ['queries', 0, 'interval'],
+    //   ['queries', 0, 'groupBy', 0],
+    // ];
+    // const
     assert.ok(
       deepEqual(payload, payload2, {
-        ignoreKeysList,
+        excludeObjectKeys: excludeKeysOfObject,
         debug: true,
       })
     );
     // test whether ignoreKeysList is effected during the previous compare
     assert.ok(
       deepEqual(payload, payload2, {
-        ignoreKeysList,
+        excludeObjectKeys: excludeKeysOfObject,
         debug: true,
       })
     );
     assert.ok(
       deepEqual(payload, payload2, {
-        useKeysOfObject: {
+        includeObjectKeys: {
           queries: {
             0: {
               type: null,
@@ -202,13 +206,13 @@ export function testDeepEequal() {
     };
     assert.ok(
       deepEqual(payload1, payload2, {
-        // useKeysOfObject: {
-        //   queries: {
-        //     0: {
-        //       type: null,
-        //     },
-        //   },
-        // },
+        includeObjectKeys: {
+          queries: [
+            {
+              type: null,
+            },
+          ],
+        },
         debug: true,
       })
     );
@@ -230,4 +234,65 @@ export function testKeyStack() {
     query: {mode: 'app', forceUpdate: 'true'},
   };
   deepEqual(s1, s2, {debug: true});
+}
+
+export function testIgnore() {
+  deepEqual(
+    {
+      queries: [
+        {
+          type: 'timeseries',
+          dataset: 'AppExperience',
+          metrics: [
+            'AppAvgPageLoadTime',
+            'AppAvgScreenLoadTime',
+            'AppPageLoads',
+            'AppSessions',
+            'AppTotalUserEvents',
+            'AppUniqueDevices',
+            'AverageMinutesPerPage',
+            'AverageRequestCount',
+            'AverageRequestDuration',
+          ],
+          interval: '2023-11-22T02:19:00+02:00/2023-11-22T08:19:21+02:00',
+          granularity: 'PT1M',
+          filter: [],
+          options: {withTotals: true},
+          isLiveMode: false,
+          _rKey: 0,
+        },
+      ],
+    },
+    {
+      queries: [
+        {
+          type: 'group-by',
+          dataset: 'AppExperience',
+          metrics: ['AverageRequestCount', 'AppSessions', 'AppUniqueDevices'],
+          interval: '2023-11-22T02:43:00+02:00/2023-11-22T08:43:47+02:00',
+          granularity: 'ALL',
+          filter: [],
+          limit: 200,
+          groupBy: ['network_request_response_code'],
+          orderBy: 'desc',
+          sortBy: [
+            {
+              metric: 'AverageRequestCount',
+              order: 'desc',
+            },
+          ],
+          options: {
+            withTotals: true,
+          },
+          isLiveMode: false,
+        },
+      ],
+    },
+    {
+      debug: true,
+      excludeObjectKeys: {
+        queries: [{interval: null}],
+      },
+    }
+  );
 }

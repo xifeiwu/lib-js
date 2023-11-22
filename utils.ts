@@ -283,9 +283,11 @@ const defaultGlobalState: GlobalState = {
 };
 export interface DeepEqualConfig {
   /** only use keys of object during compare */
-  useKeysOfObject?: KeyObject | null;
+  includeObjectKeys?: FilterKeyType | null;
+  /** ignore keys of object during compare */
+  excludeObjectKeys?: FilterKeyType | null;
   /** ignored keys during compare */
-  ignoreKeysList?: Key[][];
+  // ignoreKeysList?: Key[][];
   /** collect key from top to bottom */
   keyStack?: Array<Key>;
   /** current compared depth of object */
@@ -295,9 +297,12 @@ export interface DeepEqualConfig {
   /** used when you do not want to print all keyStack */
   maxPrintDepth?: number;
 }
+type ArrayObject = Array<string | number | KeyObject>;
 interface KeyObject {
-  [key: string]: KeyObject | null;
+  [key: string]: KeyObject | ArrayObject | null | undefined;
 }
+export type FilterKeyType = KeyObject | ArrayObject;
+
 type Key = string | number;
 /**
  * deep compare two variable
@@ -321,8 +326,8 @@ export function deepEqual(
   const {
     debug = false,
     maxPrintDepth = Number.NaN,
-    useKeysOfObject,
-    ignoreKeysList,
+    includeObjectKeys,
+    excludeObjectKeys,
     keyStack = [],
     depth = 0,
   } = config;
@@ -334,47 +339,44 @@ export function deepEqual(
   globalState.compareCnt++;
   let isEqual = false;
   let unEqualKey: string | number | undefined;
+  const includeKeys = includeObjectKeys ? Object.keys(includeObjectKeys) : null;
+  /** only use exclude keys when include keys is not set */
+  const excludeKeys = includeKeys === null && excludeObjectKeys ? Object.keys(excludeObjectKeys) : null;
   if (Array.isArray(source1) && Array.isArray(source2)) {
-    const length1 = source1.length;
-    const length2 = source2.length;
+    const keys1 = Object.keys(source1);
+    const keys2 = Object.keys(source2);
+    const length1 = keys1.length;
+    const length2 = keys2.length;
     /** make sure source1 is larger or equal than source2 */
     if (globalState.refer === 'larger' && length2 > length1) {
       return deepEqual(source2, source1, config, globalState);
     }
-    const includeKeys = useKeysOfObject ? Object.keys(useKeysOfObject) : null;
     /** find item not equal */
-    const item = source1
-      .map((it, index) => {
-        if (includeKeys === null) {
-          return {it, index};
+    const item = keys1
+      .filter(key => {
+        if (excludeKeys) {
+          return !excludeKeys.includes(key);
+        } else if (includeKeys) {
+          return includeKeys.includes(key);
         } else {
-          if (includeKeys.includes(String(index))) {
-            return {it, index};
-          } else {
-            return null;
-          }
+          return true;
         }
       })
-      .filter(it => it)
-      .find(({it, index}) => {
-        const {ignore, ignoreKeysList: newIgnoreKeysList} = matchIgnoreKeys(index, ignoreKeysList);
-        if (ignore) {
-          return false;
-        }
+      .find(key => {
         const equal = deepEqual(
-          it,
-          source2[index],
+          source1[key],
+          source2[key],
           {
-            useKeysOfObject: includeKeys ? useKeysOfObject[index] : null,
-            ignoreKeysList: newIgnoreKeysList,
+            includeObjectKeys: includeKeys ? includeObjectKeys[key] : null,
+            excludeObjectKeys: excludeKeys ? excludeObjectKeys[key] : null,
             debug,
             depth: depth + 1,
-            keyStack: keyStack.concat(index),
+            keyStack: keyStack.concat(key),
           },
           globalState
         );
         if (!equal) {
-          unEqualKey = index;
+          unEqualKey = key;
         }
         return !equal;
       });
@@ -388,21 +390,24 @@ export function deepEqual(
     if (globalState.refer === 'larger' && length2 > length1) {
       return deepEqual(source2, source1, config, globalState);
     }
-    const includeKeys = useKeysOfObject ? Object.keys(useKeysOfObject) : null;
     /** find item not equal */
     const item = keys1
-      .filter(key => (includeKeys === null ? true : includeKeys.includes(key)))
-      .find(key => {
-        const {ignore, ignoreKeysList: newIgnoreKeysList} = matchIgnoreKeys(key, ignoreKeysList);
-        if (ignore) {
-          return false;
+      .filter(key => {
+        if (excludeKeys) {
+          return !excludeKeys.includes(key);
+        } else if (includeKeys) {
+          return includeKeys.includes(key);
+        } else {
+          return true;
         }
+      })
+      .find(key => {
         const equal = deepEqual(
           source1[key],
           source2[key],
           {
-            useKeysOfObject: includeKeys ? useKeysOfObject[key] : null,
-            ignoreKeysList: newIgnoreKeysList,
+            includeObjectKeys: includeKeys ? includeObjectKeys[key] : null,
+            excludeObjectKeys: excludeKeys ? excludeObjectKeys[key] : null,
             debug,
             depth: depth + 1,
             keyStack: keyStack.concat(key),
