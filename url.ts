@@ -98,8 +98,8 @@ export function toUrl(config: {
  */
 export function decodeQueryString(
   qs: string,
-  sep: string = '&',
-  eq: string = '='
+  sep = '&',
+  eq = '='
 ): {
   [key: string]: string | Array<string>;
 } {

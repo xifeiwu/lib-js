@@ -8,7 +8,7 @@ export function from16To64(str: string) {
   }
   const length = str.length;
   let end = length;
-  let res: string = '';
+  let res = '';
   while (end > 0) {
     const start = end > 3 ? end - 3 : 0;
     const subStr = str.slice(start, end);
@@ -28,7 +28,7 @@ export function from64To16(str: string) {
   }
   const length = str.length;
   let end = length;
-  let res: string = '';
+  let res = '';
   while (end > 0) {
     const start = end > 2 ? end - 2 : 0;
     const subStr = str.slice(start, end);
