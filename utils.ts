@@ -380,7 +380,7 @@ export function deepEqual(
         }
         return !equal;
       });
-    isEqual = !Boolean(item);
+    isEqual = !item;
   } else if (isDate(source1) && isDate(source2)) {
     isEqual = (source1 as Date).getTime() === (source2 as Date).getTime();
   } else {
@@ -551,7 +551,7 @@ export async function printDuration<T>(promise: Promise<T>, label: string) {
 export function getRandomInt(max: number) {
   return Math.floor(Math.random() * max);
 }
-export function uuid(targetLength: number = 32) {
+export function uuid(targetLength = 32) {
   /** use timestamp ad part content to avoid duplicate id */
   const timeStr = Date.now().toString(16);
   const minRandomLength = 10;
