@@ -1,12 +1,8 @@
-## intro
+## principle
 
-commonly used code run on fe.
-common.ts export logic can be used on both fe and node.
+1. Do not depends on any other third-party library.
 
-Except fe runtime, Do Not depends on any modules.
+2. Commonly used logic for front-end.
 
-## notice
+3. File common.ts export logic can run on both front-end and node.
 
-### how to run test
-
-tsrun common.test.ts(ts check depends on the tsconfig.json of project tsrun belogs to.)
