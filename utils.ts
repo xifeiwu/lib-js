@@ -14,6 +14,10 @@ export function isString(s: any) {
   return typeof s === 'string' || s instanceof String;
 }
 
+export function isBoolean(v: any) {
+  return typeof v === 'boolean';
+}
+
 export function isDate(val: any) {
   return toString.call(val) === '[object Date]';
 }
