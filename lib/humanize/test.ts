@@ -1,5 +1,5 @@
 import assert from 'assert';
-import {intword, numberFormat} from '.';
+import {intWord, numberFormat} from '.';
 export function testNumberFormat() {
   assert.equal(numberFormat(12345677.889), '12,345,677.89');
   assert.equal(numberFormat(12345677.88), '12,345,677.88');
@@ -7,6 +7,6 @@ export function testNumberFormat() {
 }
 
 export function testIntword() {
-  assert.equal(intword(1234), '1.23K');
-  assert.equal(intword(123456789), '123.46M');
+  assert.equal(intWord(1234), '1.23K');
+  assert.equal(intWord(123456789), '123.46M');
 }

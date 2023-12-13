@@ -280,41 +280,6 @@ export function date(format, timestamp?: Date | number) {
 }
 
 /**
- * format number by adding thousands separaters and significant digits while rounding
- */
-export function numberFormat(
-  value: number,
-  options?: {decimals?: number; decPoint?: string; thousandsSep?: string}
-) {
-  const {decimals, decPoint, thousandsSep} = Object.assign(
-    {
-      decimals: 2,
-      decPoint: '.',
-      thousandsSep: ',',
-    },
-    options ? options : {}
-  );
-
-  var sign = value < 0 ? '-' : '';
-  value = Math.abs(+value || 0);
-
-  var intPart = parseInt(value.toFixed(decimals), 10) + '';
-  var j = intPart.length > 3 ? intPart.length % 3 : 0;
-
-  return (
-    sign +
-    (j ? intPart.substring(0, j) + thousandsSep : '') +
-    intPart.substring(j).replace(/(\d{3})(?=\d)/g, '$1' + thousandsSep) +
-    (decimals
-      ? decPoint +
-        Math.abs(value - Number(intPart))
-          .toFixed(decimals)
-          .slice(2)
-      : '')
-  );
-}
-
-/**
  * For dates that are the current day or within one day, return 'today', 'tomorrow' or 'yesterday', as appropriate.
  * Otherwise, format the date using the passed in format string.
  *
@@ -449,18 +414,25 @@ export const ordinal = function (number) {
  * For example:
  * If value is 123456789, the output would be 117.7 MB.
  */
-export const filesize = function (filesize, kilo, decimals, decPoint, thousandsSep, suffixSep) {
-  kilo = kilo === undefined ? 1024 : kilo;
+export const filesize = function (filesize, options?: Omit<IntWordOption, 'units'>) {
+  const defaultOptions: IntWordOption = {
+    kilo: 1000,
+    decimals: 2,
+    decPoint: '.',
+    thousandsSep: ',',
+    suffixSep: ' ',
+  };
+  const mergedOptions = Object.assign(defaultOptions, options ? options : {});
+  const {kilo, decPoint, thousandsSep, suffixSep} = mergedOptions;
+  let {decimals} = mergedOptions;
+  // kilo = kilo === undefined ? 1024 : kilo;
   if (filesize <= 0) {
     return '0 bytes';
   }
   if (filesize < kilo && decimals === undefined) {
     decimals = 0;
   }
-  if (suffixSep === undefined) {
-    suffixSep = ' ';
-  }
-  return intword(filesize, {
+  return intWord(filesize, {
     units: ['bytes', 'KB', 'MB', 'GB', 'TB', 'PB'],
     kilo,
     decimals,
@@ -470,23 +442,18 @@ export const filesize = function (filesize, kilo, decimals, decPoint, thousandsS
   });
 };
 
+interface IntWordOption extends NumberFormatOption {
+  units?: string[];
+  kilo?: number;
+  suffixSep?: string;
+}
 /**
  * Formats the value like a 'human-readable' number (i.e. '13 K', '4.1 M', '102', etc).
  *
  * For example:
  * If value is 123456789, the output would be 117.7 M.
  */
-export const intword = function (
-  number,
-  options?: {
-    units: string[];
-    kilo: number;
-    decimals?: number;
-    decPoint?: string;
-    thousandsSep?: string;
-    suffixSep?: string;
-  }
-) {
+export const intWord = function (number, options?: IntWordOption) {
   const {units, kilo, decimals, decPoint, thousandsSep, suffixSep} = Object.assign(
     {
       units: ['', 'K', 'M', 'B', 'T'],
@@ -510,6 +477,42 @@ export const intword = function (
   return numberFormat(humanized, {decimals, decPoint, thousandsSep}) + suffix;
 };
 
+interface NumberFormatOption {
+  decimals?: number;
+  decPoint?: string;
+  thousandsSep?: string;
+}
+/**
+ * format number by adding thousands separaters and significant digits while rounding
+ */
+export function numberFormat(value: number, options?: NumberFormatOption) {
+  const {decimals, decPoint, thousandsSep} = Object.assign(
+    {
+      decimals: 2,
+      decPoint: '.',
+      thousandsSep: ',',
+    },
+    options ? options : {}
+  );
+
+  var sign = value < 0 ? '-' : '';
+  value = Math.abs(+value || 0);
+
+  var intPart = parseInt(value.toFixed(decimals), 10) + '';
+  var j = intPart.length > 3 ? intPart.length % 3 : 0;
+
+  return (
+    sign +
+    (j ? intPart.substring(0, j) + thousandsSep : '') +
+    intPart.substring(j).replace(/(\d{3})(?=\d)/g, '$1' + thousandsSep) +
+    (decimals
+      ? decPoint +
+        Math.abs(value - Number(intPart))
+          .toFixed(decimals)
+          .slice(2)
+      : '')
+  );
+}
 /**
  * Replaces line breaks in plain text with appropriate HTML
  * A single newline becomes an HTML line break (<br />) and a new line followed by a blank line becomes a paragraph break (</p>).
