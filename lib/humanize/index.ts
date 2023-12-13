@@ -416,7 +416,7 @@ export const ordinal = function (number) {
  */
 export const filesize = function (filesize, options?: Omit<IntWordOption, 'units'>) {
   const defaultOptions: IntWordOption = {
-    kilo: 1000,
+    kilo: 1024,
     decimals: 2,
     decPoint: '.',
     thousandsSep: ',',
