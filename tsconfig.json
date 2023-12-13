@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2020",
-    // "module": "commonjs",
+    "module": "commonjs",
+    // "module": "esnext",
     "experimentalDecorators": true,
     // "strict": true,
     "sourceMap": true,
@@ -13,7 +14,6 @@
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
-    "module": "esnext",
     "moduleResolution": "node",
     "resolveJsonModule": true,
     "isolatedModules": true,
