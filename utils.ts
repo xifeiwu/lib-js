@@ -465,7 +465,7 @@ export function throttle<T extends (...args: any[]) => void>(
     last_exec = curr;
     fn.apply(context, args);
   }
-  return function (...args_: any[]) {
+  return function(...args_: any[]) {
     curr = +new Date();
     // @ts-ignore
     context = this as any;
