@@ -238,16 +238,16 @@ export function deepMerge(
 }
 
 /** deep clone value with any type  */
-export function deepClone(origin: any) {
+export function deepClone<T = any>(origin: T): T {
   if (isDate(origin)) {
-    return new Date((origin as Date).getTime());
+    return new Date((origin as Date).getTime()) as T;
   } else if (isArray(origin)) {
-    return (origin as Array<any>).map(deepClone);
+    return (origin as Array<any>).map(deepClone) as T;
   } else if (isPlainObject(origin)) {
     return Object.entries(origin).reduce<object>((sum, [key, value]) => {
       sum[key] = deepClone(value);
       return sum;
-    }, {});
+    }, {}) as T;
   } else {
     return origin;
   }
