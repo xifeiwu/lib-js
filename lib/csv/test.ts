@@ -19,4 +19,4 @@ const parsed2 = parse(serialized, {
   newline: /\r?\n/,
   colCnt: 3
 });
-console.log(parsed2)
+console.log(parsed2);
