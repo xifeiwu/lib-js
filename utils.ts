@@ -237,6 +237,22 @@ export function deepMerge(
   return result;
 }
 
+/** deep clone value with any type  */
+export function deepClone(origin: any) {
+  if (isDate(origin)) {
+    return new Date((origin as Date).getTime());
+  } else if (isArray(origin)) {
+    return (origin as Array<any>).map(deepClone);
+  } else if (isPlainObject(origin)) {
+    return Object.entries(origin).reduce<object>((sum, [key, value]) => {
+      sum[key] = deepClone(value);
+      return sum;
+    }, {});
+  } else {
+    return origin;
+  }
+}
+
 /**
  * @param key
  * @param ignoreKeysList
@@ -425,6 +441,12 @@ export function deepEqual(
   return isEqual;
 }
 
+/**
+ * override property of object(to) from corresponding key of object(from)
+ * @param to
+ * @param from
+ * @returns
+ */
 export function overrideObj(to: {[key: string]: any}, from: {[key: string]: any}) {
   if (isPlainObject(to) && isPlainObject(from)) {
     Object.entries(to).forEach(([key, value]) => {
@@ -465,7 +487,7 @@ export function throttle<T extends (...args: any[]) => void>(
     last_exec = curr;
     fn.apply(context, args);
   }
-  return function(...args_: any[]) {
+  return function (...args_: any[]) {
     curr = +new Date();
     // @ts-ignore
     context = this as any;

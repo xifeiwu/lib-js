@@ -1,6 +1,6 @@
 import {ok, deepStrictEqual} from 'assert';
 import * as assert from 'assert';
-import {FilterKeyType, deepEqual, isPlainObject, overrideObj} from './utils';
+import {FilterKeyType, deepClone, deepEqual, isPlainObject, overrideObj} from './utils';
 
 export function testIsPlainObject() {
   console.log(isPlainObject({}));
@@ -74,6 +74,15 @@ export function testOverrideObj() {
       },
     },
   });
+}
+
+export function testDeepClone() {
+  const targetServerInfo = {
+    address: 'www.baidu.com',
+    port: 334,
+  }
+  const replyServerInfo = deepClone(targetServerInfo);
+  assert.deepEqual(replyServerInfo, targetServerInfo);
 }
 
 export function testDeepEequal() {
