@@ -31,26 +31,26 @@ function time() {
  */
 
 /*  jan  feb  mar  apr  may  jun  jul  aug  sep  oct  nov  dec */
-let dayTableCommon = [0, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-let dayTableLeap = [0, 0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335];
+const dayTableCommon = [0, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+const dayTableLeap = [0, 0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335];
 // var mtable_common[13] = {  0,  31,  28,  31,  30,  31,  30,  31,  31,  30,  31,  30,  31 };
 // static int ml_table_leap[13]   = {  0,  31,  29,  31,  30,  31,  30,  31,  31,  30,  31,  30,  31 };
 
 export function date(format, timestamp?: Date | number) {
-  let jsdate =
+  const jsdate =
     timestamp === undefined
       ? new Date() // Not provided
       : timestamp instanceof Date
       ? new Date(timestamp) // JS Date()
       : new Date(timestamp * 1000); // UNIX timestamp (auto-convert to int)
 
-  let formatChr = /\\?([a-z])/gi;
-  let formatChrCb = function(t, s) {
+  const formatChr = /\\?([a-z])/gi;
+  const formatChrCb = function(t, s) {
     return f[t] ? f[t]() : s;
   };
 
-  let shortDayTxt = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  let monthTxt = [
+  const shortDayTxt = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const monthTxt = [
     'January',
     'February',
     'March',
@@ -65,7 +65,7 @@ export function date(format, timestamp?: Date | number) {
     'December',
   ];
 
-  let f = {
+  const f = {
     /* Day */
     // Day of month w/leading 0; 01..31
     d() {
@@ -94,7 +94,7 @@ export function date(format, timestamp?: Date | number) {
 
     // Ordinal suffix for day of month; st, nd, rd, th
     S() {
-      let j = f.j();
+      const j = f.j();
       return j > 4 && j < 21 ? 'th' : {1: 'st', 2: 'nd', 3: 'rd'}[j % 10] || 'th';
     },
 
@@ -113,7 +113,7 @@ export function date(format, timestamp?: Date | number) {
     W() {
       // days between midweek of this week and jan 4
       // (f.z() - f.N() + 1 + 3.5) - 3
-      let midWeekDaysFromJan4 = f.z() - f.N() + 1.5;
+      const midWeekDaysFromJan4 = f.z() - f.N() + 1.5;
       // 1 + number of weeks + rounded week
       return pad(
         1 + Math.floor(Math.abs(midWeekDaysFromJan4) / 7) + (midWeekDaysFromJan4 % 7 > 3.5 ? 1 : 0),
@@ -155,8 +155,8 @@ export function date(format, timestamp?: Date | number) {
 
     // ISO-8601 year
     o() {
-      let n = f.n();
-      let W = Number(f.W());
+      const n = f.n();
+      const W = Number(f.W());
       return f.Y() + (n === 12 && W < 9 ? -1 : Number(n === 1 && W > 9));
     },
 
@@ -183,12 +183,12 @@ export function date(format, timestamp?: Date | number) {
 
     // Swatch Internet time; 000..999
     B() {
-      let unixTime = jsdate.getTime() / 1000;
+      const unixTime = jsdate.getTime() / 1000;
       let secondsPassedToday = (unixTime % 86400) + 3600; // since it's based off of UTC+1
       if (secondsPassedToday < 0) {
         secondsPassedToday += 86400;
       }
-      let beats = (secondsPassedToday / 86.4) % 1000;
+      const beats = (secondsPassedToday / 86.4) % 1000;
       if (unixTime < 0) {
         return Math.ceil(beats);
       }
@@ -242,8 +242,8 @@ export function date(format, timestamp?: Date | number) {
 
     // Difference to GMT in hour format; e.g. +0200
     O() {
-      let tzo = jsdate.getTimezoneOffset();
-      let tzoNum = Math.abs(tzo);
+      const tzo = jsdate.getTimezoneOffset();
+      const tzoNum = Math.abs(tzo);
       return (
         (tzo > 0 ? '-' : '+') + pad(Math.floor(tzoNum / 60) * 100 + (tzoNum % 60), {count: 4, padChar: '0'})
       );
@@ -251,7 +251,7 @@ export function date(format, timestamp?: Date | number) {
 
     // Difference to GMT w/colon; e.g. +02:00
     P() {
-      let O = f.O();
+      const O = f.O();
       return O.substr(0, 3) + ':' + O.substr(3, 2);
     },
 
@@ -293,9 +293,9 @@ export function naturalDay(timestamp, format) {
   timestamp = timestamp === undefined ? time() : timestamp;
   format = format === undefined ? 'Y-m-d' : format;
 
-  let oneDay = 86400;
-  let d = new Date();
-  let today = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000;
+  const oneDay = 86400;
+  const d = new Date();
+  const today = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 1000;
 
   if (timestamp < today && timestamp >= today - oneDay) {
     return 'yesterday';
@@ -315,8 +315,8 @@ export function naturalDay(timestamp, format) {
 export function relativeTime(timestamp) {
   timestamp = timestamp === undefined ? time() : timestamp;
 
-  let currTime = time();
-  let timeDiff = currTime - timestamp;
+  const currTime = time();
+  const timeDiff = currTime - timestamp;
 
   // within 2 seconds
   if (timeDiff < 2 && timeDiff > -2) {
@@ -353,13 +353,13 @@ export function relativeTime(timestamp) {
   }
 
   // within 2 days
-  let days2 = 2 * 86400;
+  const days2 = 2 * 86400;
   if (timeDiff < days2 && timeDiff > -days2) {
     return timeDiff >= 0 ? '1 day ago' : 'in 1 day';
   }
 
   // within 29 days
-  let days29 = 29 * 86400;
+  const days29 = 29 * 86400;
   if (timeDiff < days29 && timeDiff > -days29) {
     return timeDiff >= 0
       ? Math.floor(timeDiff / 86400) + ' days ago'
@@ -367,23 +367,23 @@ export function relativeTime(timestamp) {
   }
 
   // within 60 days
-  let days60 = 60 * 86400;
+  const days60 = 60 * 86400;
   if (timeDiff < days60 && timeDiff > -days60) {
     return timeDiff >= 0 ? 'about a month ago' : 'in about a month';
   }
 
-  let currTimeYears = parseInt(date('Y', currTime), 10);
-  let timestampYears = parseInt(date('Y', timestamp), 10);
-  let currTimeMonths = currTimeYears * 12 + parseInt(date('n', currTime), 10);
-  let timestampMonths = timestampYears * 12 + parseInt(date('n', timestamp), 10);
+  const currTimeYears = parseInt(date('Y', currTime), 10);
+  const timestampYears = parseInt(date('Y', timestamp), 10);
+  const currTimeMonths = currTimeYears * 12 + parseInt(date('n', currTime), 10);
+  const timestampMonths = timestampYears * 12 + parseInt(date('n', timestamp), 10);
 
   // within a year
-  let monthDiff = currTimeMonths - timestampMonths;
+  const monthDiff = currTimeMonths - timestampMonths;
   if (monthDiff < 12 && monthDiff > -12) {
     return monthDiff >= 0 ? monthDiff + ' months ago' : 'in ' + -monthDiff + ' months';
   }
 
-  let yearDiff = currTimeYears - timestampYears;
+  const yearDiff = currTimeYears - timestampYears;
   if (yearDiff < 2 && yearDiff > -2) {
     return yearDiff >= 0 ? 'a year ago' : 'in a year';
   }
@@ -401,9 +401,9 @@ export function relativeTime(timestamp) {
 export const ordinal = function(number) {
   number = parseInt(number, 10);
   number = isNaN(number) ? 0 : number;
-  let sign = number < 0 ? '-' : '';
+  const sign = number < 0 ? '-' : '';
   number = Math.abs(number);
-  let tens = number % 100;
+  const tens = number % 100;
 
   return sign + number + (tens > 4 && tens < 21 ? 'th' : {1: 'st', 2: 'nd', 3: 'rd'}[number % 10] || 'th');
 };
@@ -473,7 +473,7 @@ export const intWord = function(number, options?: IntWordOption) {
     }
   }
   const humanized = number / Math.pow(kilo, unit);
-  let suffix = units[unit] ? suffixSep + units[unit] : '';
+  const suffix = units[unit] ? suffixSep + units[unit] : '';
   return numberFormat(humanized, {decimals, decPoint, thousandsSep}) + suffix;
 };
 
@@ -495,11 +495,11 @@ export function numberFormat(value: number, options?: NumberFormatOption) {
     options ? options : {}
   );
 
-  let sign = value < 0 ? '-' : '';
+  const sign = value < 0 ? '-' : '';
   value = Math.abs(+value || 0);
 
-  let intPart = parseInt(value.toFixed(decimals), 10) + '';
-  let j = intPart.length > 3 ? intPart.length % 3 : 0;
+  const intPart = parseInt(value.toFixed(decimals), 10) + '';
+  const j = intPart.length > 3 ? intPart.length % 3 : 0;
 
   return (
     sign +
@@ -559,7 +559,7 @@ export const truncatechars = function(string, length) {
  * Newlines within the string will be removed.
  */
 export const truncatewords = function(string, numWords) {
-  let words = string.split(' ');
+  const words = string.split(' ');
   if (words.length < numWords) {
     return string;
   }

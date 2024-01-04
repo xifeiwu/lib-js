@@ -80,7 +80,7 @@ export function testDeepClone() {
   const targetServerInfo = {
     address: 'www.baidu.com',
     port: 334,
-  }
+  };
   const replyServerInfo = deepClone(targetServerInfo);
   assert.deepEqual(replyServerInfo, targetServerInfo);
 }
