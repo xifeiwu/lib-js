@@ -6,3 +6,4 @@ export * from './reg';
 export * from './dom';
 export * from './axios-wrapper';
 export * from './types';
+export * from './lib/humanize'
