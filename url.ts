@@ -13,6 +13,40 @@ interface IUrl {
   }; // => {search: test}
   origin: string; // => "http://example.com:3000"
 }
+
+/**
+ * Concat all parts of url, preserve the first / and last /
+ * @param pathList Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
+ * @returns
+ */
+export function concatPath(...pathList: string[]) {
+  pathList = pathList.filter(it => it.length > 0);
+  const argLength = pathList.length;
+  let prefix = '';
+  let suffix = '';
+  if (argLength > 0) {
+    if (pathList[0].startsWith('/')) {
+      pathList[0] = pathList[0].substring(1);
+      prefix = '/';
+    }
+  }
+  if (pathList.length > 1) {
+    if (pathList[argLength - 1].endsWith('/')) {
+      pathList[argLength - 1] = pathList[argLength - 1].substring(1);
+      suffix = '/';
+    }
+  }
+  return [
+    prefix,
+    pathList
+      .join('/')
+      .split('/')
+      .filter(it => it)
+      .join('/'),
+    suffix,
+  ].join('');
+}
+
 /** 生成url */
 export function generateUrl(urlObj: IUrl) {
   const {origin, pathname, query, hash} = urlObj;
