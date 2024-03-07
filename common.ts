@@ -4,6 +4,7 @@ export * from './date';
 export * from './url';
 export * from './reg';
 export * from './dom';
+export * from './cookie';
 export * from './axios-wrapper';
 export * from './types';
 export * from './lib/humanize'
