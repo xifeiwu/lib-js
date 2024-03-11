@@ -171,10 +171,11 @@ export function toUrl(config: {
 
 export function parseUrl(url: string) {
   const startsWithProtocol = /\w+:/.test(url);
+  let fullUrl = url;
   if (!startsWithProtocol) {
-    url = 'http://127.0.0.1' + url.startsWith('/') ? '' : '/' + url;
+    fullUrl = 'http://127.0.0.1' + (url.startsWith('/') ? '' : '/') + url;
   }
-  return new URL(url);
+  return new URL(fullUrl);
 }
 
 export function removeLastSlash(pathname: string) {

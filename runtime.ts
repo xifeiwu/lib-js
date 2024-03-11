@@ -15,7 +15,7 @@ interface IUrl {
   origin: string; // => "http://example.com:3000"
 }
 /** url解析 */
-export function parseUrl(url: string): IUrl {
+export function parseUrlByTagA(url: string): IUrl {
   const parser = document.createElement('a');
   parser.href = url;
   return {
