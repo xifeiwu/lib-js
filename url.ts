@@ -169,6 +169,14 @@ export function toUrl(config: {
   return url;
 }
 
+export function parseUrl(url: string) {
+  const startsWithProtocol = /\w+:/.test(url);
+  if (!startsWithProtocol) {
+    url = 'http://127.0.0.1' + url.startsWith('/') ? '' : '/' + url;
+  }
+  return new URL(url);
+}
+
 export function removeLastSlash(pathname: string) {
   if (!pathname) {
     return '';
