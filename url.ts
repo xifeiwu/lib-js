@@ -14,46 +14,6 @@ interface IUrl {
   origin: string; // => "http://example.com:3000"
 }
 
-/**
- * Concat all parts of url, preserve the first / and last /
- * @param pathList Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
- * @returns
- */
-export function concatPath(...pathList: string[]) {
-  pathList = pathList.filter(it => it.length > 0);
-  const argLength = pathList.length;
-  let prefix = '';
-  let suffix = '';
-  if (argLength > 0) {
-    if (pathList[0].startsWith('/')) {
-      pathList[0] = pathList[0].substring(1);
-      prefix = '/';
-    }
-  }
-  if (pathList.length > 1) {
-    if (pathList[argLength - 1].endsWith('/')) {
-      pathList[argLength - 1] = pathList[argLength - 1].substring(1);
-      suffix = '/';
-    }
-  }
-  return [
-    prefix,
-    pathList
-      .join('/')
-      .split('/')
-      .filter(it => it)
-      .join('/'),
-    suffix,
-  ].join('');
-}
-
-/** 生成url */
-export function generateUrl(urlObj: IUrl) {
-  const {origin, pathname, query, hash} = urlObj;
-  const search = encodeQueryString(query as {[key: string]: string | string[] | number | undefined});
-  return `${origin}${pathname}${search}${hash}`;
-}
-
 export function encodeQueryString(
   obj: {[key: string]: string | string[] | boolean | number | undefined},
   trimQ = true
@@ -86,41 +46,6 @@ export function encodeQueryString(
     return ret.substring(1);
   }
   return ret;
-}
-
-export function toUrl(config: {
-  path?: string;
-  params?: {
-    [key: string]: string;
-  };
-  query?: {[key: string]: string | string[] | boolean | number | undefined};
-}) {
-  const {path, params, query} = config;
-  if (!isString(path)) {
-    return '';
-  }
-  let url = path;
-  if (isPlainObject(params)) {
-    const reg = new RegExp('/{([^}]*)}|/:([^/]*)', 'g');
-    const replacer = (_match: string, p1: string, p2: string) => {
-      const p = p1 ? p1 : p2 ? p2 : '';
-      if (!Object.prototype.hasOwnProperty.call(params, p)) {
-        // return match;
-        throw new Error(`${p} is not found in params`);
-      }
-      const v = (
-        params as {
-          [key: string]: string;
-        }
-      )[p];
-      return `/${v}`;
-    };
-    url = url.replace(reg, replacer);
-  }
-  if (query) {
-    url = `${url}${encodeQueryString(query, false)}`;
-  }
-  return url;
 }
 
 /**
@@ -199,37 +124,49 @@ export function getQuery(key?: string, oneValue?: boolean, search?: string) {
 }
 
 /**
- * Concat all parts of url, preserve the first / and last /
- *
- * @param args Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
+ * @deprecated replaced by toUrl
+ * @param urlObj
  * @returns
  */
-export function normalizeUrl(...args: string[]) {
-  args = args.filter(it => it.length > 0);
-  const argLength = args.length;
-  let prefix = '';
-  let suffix = '';
-  if (argLength > 0) {
-    if (args[0].startsWith('/')) {
-      args[0] = args[0].substring(1);
-      prefix = '/';
-    }
+export function generateUrl(urlObj: IUrl) {
+  const {origin, pathname, query, hash} = urlObj;
+  const search = encodeQueryString(query as {[key: string]: string | string[] | number | undefined});
+  return `${origin}${pathname}${search}${hash}`;
+}
+
+export function toUrl(config: {
+  path?: string;
+  params?: {
+    [key: string]: string;
+  };
+  query?: {[key: string]: string | string[] | boolean | number | undefined};
+}) {
+  const {path, params, query} = config;
+  if (!isString(path)) {
+    return '';
   }
-  if (args.length > 1) {
-    if (args[argLength - 1].endsWith('/')) {
-      args[argLength - 1] = args[argLength - 1].substring(1);
-      suffix = '/';
-    }
+  let url = path;
+  if (isPlainObject(params)) {
+    const reg = new RegExp('/{([^}]*)}|/:([^/]*)', 'g');
+    const replacer = (_match: string, p1: string, p2: string) => {
+      const p = p1 ? p1 : p2 ? p2 : '';
+      if (!Object.prototype.hasOwnProperty.call(params, p)) {
+        // return match;
+        throw new Error(`${p} is not found in params`);
+      }
+      const v = (
+        params as {
+          [key: string]: string;
+        }
+      )[p];
+      return `/${v}`;
+    };
+    url = url.replace(reg, replacer);
   }
-  return [
-    prefix,
-    args
-      .join('/')
-      .split('/')
-      .filter(it => it)
-      .join('/'),
-    suffix,
-  ].join('');
+  if (query) {
+    url = `${url}${encodeQueryString(query, false)}`;
+  }
+  return url;
 }
 
 export function removeLastSlash(pathname: string) {
@@ -240,4 +177,46 @@ export function removeLastSlash(pathname: string) {
     return pathname.substring(0, pathname.length - 1);
   }
   return pathname;
+}
+
+/**
+ * @deprecated by concatPath
+ *
+ * @param args Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
+ * @returns
+ */
+export function normalizeUrl(...args: string[]) {
+  return concatPath(...args);
+}
+/**
+ * Concat all parts of url, preserve the first / and last /
+ * @param pathList Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
+ * @returns
+ */
+export function concatPath(...pathList: string[]) {
+  pathList = pathList.filter(it => it.length > 0);
+  const argLength = pathList.length;
+  let prefix = '';
+  let suffix = '';
+  if (argLength > 0) {
+    if (pathList[0].startsWith('/')) {
+      pathList[0] = pathList[0].substring(1);
+      prefix = '/';
+    }
+  }
+  if (pathList.length > 1) {
+    if (pathList[argLength - 1].endsWith('/')) {
+      pathList[argLength - 1] = pathList[argLength - 1].substring(1);
+      suffix = '/';
+    }
+  }
+  return [
+    prefix,
+    pathList
+      .join('/')
+      .split('/')
+      .filter(it => it)
+      .join('/'),
+    suffix,
+  ].join('');
 }
