@@ -1,23 +1,10 @@
-export interface IPath {
-  url?: string;
-  query?: {[key: string]: string | string[] | boolean | number | undefined};
-  /**
-   * variable in path, support the format:
-   * '/v1.0/{groupId}/memeber/{useId}'
-   * or
-   * '/v1.0/:groupId/memeber/:useId'
-   */
-  urlParams?: {
-    [key: string]: string;
-  };
-  /**
-   * show error message by antd.message or not
-   * default is false, as it is better not show error message than show an unexpected message to user.
-   */
-  // showErrorMessage?: boolean;
-  // handleError?: (error) => void;
-}
-export type GeneralRequestConfig<T> = IPath & T;
+import {UrlConfig} from './url';
+
+/**
+ * @deprecated replaced by UrlConfig
+ */
+export interface IPath extends UrlConfig {}
+export type GeneralRequestConfig<T> = UrlConfig & T;
 
 /**
  * Change: remove axios from lib/fe to avoid install axios on every project use this common lib.
