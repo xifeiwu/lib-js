@@ -147,12 +147,12 @@ export interface UrlConfig {
     [key: string]: string;
   };
 }
-export function toUrl(config: UrlConfig) {
-  const {url, urlParams, query} = config;
-  if (!isString(url)) {
+export function configToUrl(config: UrlConfig) {
+  const {url: urlOrPathname, urlParams, query} = config;
+  if (!isString(urlOrPathname)) {
     return '';
   }
-  let result = url;
+  let result = urlOrPathname;
   if (isPlainObject(urlParams)) {
     const reg = new RegExp('/{([^}]*)}|/:([^/]*)', 'g');
     const replacer = (_match: string, p1: string, p2: string) => {
@@ -174,6 +174,14 @@ export function toUrl(config: UrlConfig) {
     result = `${result}${encodeQueryString(query, false)}`;
   }
   return result;
+}
+
+export function toUrlConfig(url: string): UrlConfig {
+  const {pathname, search} = parseUrl(url);
+  return {
+    url: pathname,
+    query: decodeQueryString(search),
+  };
 }
 
 export function parseUrl(url: string) {
