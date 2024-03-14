@@ -147,7 +147,7 @@ export interface UrlConfig {
     [key: string]: string;
   };
 }
-export function configToUrl(config: UrlConfig) {
+export function configToUrlStr(config: UrlConfig) {
   const {url: urlOrPathname, urlParams, query} = config;
   if (!isString(urlOrPathname)) {
     return '';
@@ -176,21 +176,16 @@ export function configToUrl(config: UrlConfig) {
   return result;
 }
 
-export function toUrlConfig(url: string): UrlConfig {
-  const {pathname, search} = parseUrl(url);
-  return {
-    url: pathname,
-    query: decodeQueryString(search),
-  };
-}
-
-export function parseUrl(url: string) {
-  const startsWithProtocol = /\w+:/.test(url);
-  let fullUrl = url;
-  if (!startsWithProtocol) {
-    fullUrl = 'http://127.0.0.1' + (url.startsWith('/') ? '' : '/') + url;
+export function toUrlInstance(url: string | UrlConfig) {
+  let urlStr = url as string;
+  if (isPlainObject(url)) {
+    urlStr = configToUrlStr(url as UrlConfig);
   }
-  return new URL(fullUrl);
+  const startsWithProtocol = /\w+:/.test(urlStr);
+  if (!startsWithProtocol) {
+    urlStr = 'http://127.0.0.1' + (urlStr.startsWith('/') ? '' : '/') + url;
+  }
+  return new URL(urlStr);
 }
 
 export function removeLastSlash(pathname: string) {
