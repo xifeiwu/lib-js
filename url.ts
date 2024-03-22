@@ -79,11 +79,11 @@ function convertQueryValueToArray(query: UrlProps['query']) {
  * Merge props with pathname and query from origin
  * pathname can include origin part
  */
-export function urlPropsToHref(props: Partial<UrlProps> & Required<{pathname: UrlProps['pathname']}>) {
+export function urlPropsToHref(props: Partial<UrlProps>) {
   let {origin = '', href} = props;
   // let {origin = defaultOrigin} = props;
   if (href === undefined) {
-    let {pathname, pathnameParams, query = {}, hash = ''} = props;
+    let {pathname = '/', pathnameParams, query = {}, hash = ''} = props;
     pathname = applyPathnameParams(pathname, pathnameParams);
     if (originReg.test(origin)) {
       const originProps = urlInstanceToProps(new URL(origin));
@@ -103,6 +103,7 @@ export function urlPropsToHref(props: Partial<UrlProps> & Required<{pathname: Ur
   }
   return href;
 }
+
 export function urlPropsToInstance(props: Partial<UrlProps>) {
   if (props.origin === undefined) {
     props = {
@@ -113,6 +114,17 @@ export function urlPropsToInstance(props: Partial<UrlProps>) {
   const href = urlPropsToHref(props);
   return new URL(href);
 }
+
+export function toUrlInstance(url: string | URL | UrlProps) {
+  if (url instanceof URL) {
+    return url;
+  }
+  if (isString(url)) {
+    return new URL(url as string);
+  }
+  return urlPropsToInstance(url as UrlProps);
+}
+
 export function urlInstanceToProps(url: URL) {
   const {href, origin, pathname, hash, searchParams} = url;
   const result: UrlProps = {href, origin, pathname, hash};
