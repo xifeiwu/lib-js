@@ -1,36 +1,31 @@
-import {UrlConfig} from './url';
+import {UrlProps} from './url';
+
+export type GeneralRequestConfig<T> = Pick<UrlProps, 'pathname' | 'pathnameParams' | 'query'> & {
+  url?: string;
+} & T;
 
 /**
- * @deprecated replaced by UrlConfig
- */
-export interface IPath extends UrlConfig {}
-export type GeneralRequestConfig<T> = UrlConfig & T;
-
-/**
- * Change: remove axios from lib/fe to avoid install axios on every project use this common lib.
- * Here just describe modified type to handle urlParams which not existed in axios.
+ * Change: remove axios dependency from lib/fe to avoid installing axios on every project that use this common lib.
+ * Here just describe modified type to handle pathnameParams which not existed in axios.
  * In order to use this type and logic, you need to import the following logic to your project's service layer.
  */
 // import axios, {AxiosRequestConfig} from 'axios';
-// import {GeneralRequestConfig, toUrl} from '@modules/lib/fe';
+// import {GeneralRequestConfig, urlPropsToHref} from '@modules/lib/fe';
 // export type IRequestConfig = GeneralRequestConfig<AxiosRequestConfig>;
-// /**
-//  * generate custom axios request
-//  */
+/**
+ * generate custom axios request
+ */
 // export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
 //   const instance = axios.create(defaultConfig);
 //   return async function request<T>(requestConfig: IRequestConfig) {
-//     const {url, urlParams, query} = requestConfig;
-//     requestConfig.url = toUrl({
-//       path: url,
-//       params: urlParams,
+//     const {url, pathname, pathnameParams, query, ...rest} = requestConfig;
+//     requestConfig.url = urlPropsToHref({
+//       pathname: url ? url : pathname,
+//       pathnameParams,
 //       query,
 //     });
-//     if (urlParams) {
-//       delete requestConfig.urlParams;
-//     }
 //     try {
-//       return await instance.request<T>(requestConfig);
+//       return await instance.request<T>(rest);
 //     } catch (err) {
 //       throw err;
 //     }

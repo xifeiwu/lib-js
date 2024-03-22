@@ -1,48 +1,167 @@
-import {isPlainObject, isString} from './utils';
+import {customDeepMerge, deepMerge, isObject, isPlainObject, isString} from './utils';
 
-interface IUrl {
-  protocol: string; // => "http:"
-  host: string; // => "example.com:3000"
-  hostname: string; // => "example.com"
-  port: string; // => "3000"
-  pathname: string; // => "/pathname/"
-  hash: string; // => "#hash"
-  search: string; // => "?search=test"
-  query: {
-    [key: string]: string | string[];
-  }; // => {search: test}
-  origin: string; // => "http://example.com:3000"
+// interface IUrl {
+//   protocol: string; // => "http:"
+//   host: string; // => "example.com:3000"
+//   hostname: string; // => "example.com"
+//   port: string; // => "3000"
+//   pathname: string; // => "/pathname/"
+//   hash: string; // => "#hash"
+//   search: string; // => "?search=test"
+//   query: {
+//     [key: string]: string | string[];
+//   }; // => {search: test}
+//   origin: string; // => "http://example.com:3000"
+// }
+
+/**
+ * All independent parts of url in format of JSON.
+ * The advantage of this type is each part of url described seperately and easy for handling and compare.
+ */
+export interface UrlProps extends Partial<Pick<URL, 'href' | 'origin' | 'pathname' | 'hash'>> {
+  query?: {[key: string]: any | Array<any>};
+  /**
+   * variable in path, support the format:
+   * '/v1.0/{groupId}/memeber/{useId}'
+   * or
+   * '/v1.0/:groupId/memeber/:useId'
+   */
+  pathnameParams?: {
+    [key: string]: any;
+  };
 }
 
-export function encodeQueryString(
-  obj: {[key: string]: string | string[] | boolean | number | undefined},
-  trimQ = true
-): string {
-  let realIdx = 0;
-  const ret = Object.keys(obj).reduce((str, key) => {
-    const delimiter = realIdx === 0 ? '?' : '&';
-    const val = obj[key];
-    // XXX: 丢弃 undefined
-    if (typeof val === 'undefined') {
-      return str;
+/**
+ * Replace params on pathname:
+ * '/v1.0/{groupId}/memeber/{useId}'
+ * or
+ * '/v1.0/:groupId/memeber/:useId'
+ */
+export function applyPathnameParams(pathname: string, pathnameParams?: UrlProps['pathnameParams']) {
+  if (!pathnameParams || !isPlainObject(pathnameParams)) {
+    return pathname;
+  }
+  const reg = new RegExp('/{([^}]*)}|/:([^/]*)', 'g');
+  const replacer = (_match: string, p1: string, p2: string) => {
+    const p = p1 ? p1 : p2 ? p2 : '';
+    // if (!Object.prototype.hasOwnProperty.call(pathnameParams, p)) {
+    //   throw new Error(`${p} is not found in params`);
+    // }
+    if (Object.prototype.hasOwnProperty.call(pathnameParams, p)) {
+      return '/' + pathnameParams[p];
     }
-    realIdx += 1;
-    if (Array.isArray(val)) {
-      val.forEach(v => {
-        str += delimiter + encodeURIComponent(key);
-        str += '=' + encodeURIComponent(v);
-      });
+    return _match;
+  };
+  return pathname.replace(reg, replacer);
+}
+
+const defaultOrigin = 'http://undefine';
+const originReg = /^[\w]+:\/\/[\w\.]+/;
+
+/**
+ * Convert query value to array for easy value concat(in format of array)
+ * @param query
+ */
+function convertQueryValueToArray(query: UrlProps['query']) {
+  if (!isObject(query)) {
+    return query;
+  }
+  return Object.entries(query).reduce<UrlProps['query']>((sum, [key, value]) => {
+    return {
+      ...sum,
+      [key]: Array.isArray(value) ? value : [value],
+    };
+  }, {});
+}
+/**
+ * Convert UrlProps to href(if origin exist on props) or full pathname: /query?name=Jonathan%20Smith&age=18
+ * Notice:
+ * Merge props with pathname and query from origin
+ * pathname can include origin part
+ */
+export function urlPropsToHref(props: Partial<UrlProps> & Required<{pathname: UrlProps['pathname']}>) {
+  let {origin = '', href} = props;
+  // let {origin = defaultOrigin} = props;
+  if (href === undefined) {
+    let {pathname, pathnameParams, query = {}, hash = ''} = props;
+    pathname = applyPathnameParams(pathname, pathnameParams);
+    if (originReg.test(origin)) {
+      const originProps = urlInstanceToProps(new URL(origin));
+      /** Merge props with pathname and query from origin */
+      if (originProps.pathname !== '/') {
+        pathname = concatPath(originProps.pathname, pathname);
+      }
+      if (originProps.query) {
+        query = customDeepMerge({mergeArraySolution: 'concat'})(
+          convertQueryValueToArray(originProps.query),
+          convertQueryValueToArray(query)
+        );
+      }
+      origin = originProps.origin;
+    }
+    href = `${origin}${pathname}${encodeQueryString(query, false)}${hash}`;
+  }
+  return href;
+}
+export function urlPropsToInstance(props: Partial<UrlProps>) {
+  if (props.origin === undefined) {
+    props = {
+      ...props,
+      origin: defaultOrigin,
+    };
+  }
+  const href = urlPropsToHref(props);
+  return new URL(href);
+}
+export function urlInstanceToProps(url: URL) {
+  const {href, origin, pathname, hash, searchParams} = url;
+  const result: UrlProps = {href, origin, pathname, hash};
+  if ([...searchParams.keys()].length > 0) {
+    const query = [...searchParams.entries()].reduce<UrlProps['query']>((sum, [key, value]) => {
+      if (Object.prototype.hasOwnProperty.call(sum, key)) {
+        const previousValue = sum[key];
+        sum[key] = [previousValue, value];
+        return sum;
+      } else {
+        return {
+          ...sum,
+          [key]: value,
+        };
+      }
+    }, {});
+    result.query = query;
+  }
+  return result;
+}
+
+export function encodeQueryString(query: UrlProps['query'], trimQuestionMark = true): string {
+  let cnt = 0;
+  const ret = Object.entries(query).reduce<string>((sum, [key, value]) => {
+    if (typeof value === 'undefined') {
+      return sum;
+    }
+    const getOne = (key, value) => {
+      const delimiter = cnt === 0 ? (trimQuestionMark ? '' : '?') : '&';
+      cnt++;
+      return `${delimiter}${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+    };
+    if (Array.isArray(value)) {
+      for (const v of value) {
+        sum += getOne(key, v);
+      }
     } else {
       // XXX: 如果 val = ‘’ 不需要 =
-      str += delimiter + encodeURIComponent(key);
-      if (val !== '') {
-        str += '=' + encodeURIComponent(val);
-      }
+      // sum += delimiter + encodeURIComponent(key);
+      // if (value !== '') {
+      //   sum += '=' + encodeURIComponent(value);
+      // }
+      // cnt++;
+      sum += getOne(key, value);
     }
-    return str;
+    return sum;
   }, '');
 
-  if (trimQ) {
+  if (trimQuestionMark && ret.length > 0) {
     return ret.substring(1);
   }
   return ret;
@@ -121,74 +240,6 @@ export function getQuery(key?: string, oneValue?: boolean, search?: string) {
     return query[key] ? query[key] : undefined;
   }
   return query;
-}
-
-/**
- * @deprecated replaced by toUrl
- * @param urlObj
- * @returns
- */
-export function generateUrl(urlObj: IUrl) {
-  const {origin, pathname, query, hash} = urlObj;
-  const search = encodeQueryString(query as {[key: string]: string | string[] | number | undefined});
-  return `${origin}${pathname}${search}${hash}`;
-}
-
-export interface UrlConfig {
-  url?: string;
-  query?: {[key: string]: string | string[] | boolean | number | undefined};
-  /**
-   * variable in path, support the format:
-   * '/v1.0/{groupId}/memeber/{useId}'
-   * or
-   * '/v1.0/:groupId/memeber/:useId'
-   */
-  urlParams?: {
-    [key: string]: string;
-  };
-}
-export function configToUrlStr(config: UrlConfig) {
-  const {url: urlOrPathname, urlParams, query} = config;
-  if (!isString(urlOrPathname)) {
-    return '';
-  }
-  let result = urlOrPathname;
-  if (isPlainObject(urlParams)) {
-    const reg = new RegExp('/{([^}]*)}|/:([^/]*)', 'g');
-    const replacer = (_match: string, p1: string, p2: string) => {
-      const p = p1 ? p1 : p2 ? p2 : '';
-      if (!Object.prototype.hasOwnProperty.call(urlParams, p)) {
-        // return match;
-        throw new Error(`${p} is not found in params`);
-      }
-      const v = (
-        urlParams as {
-          [key: string]: string;
-        }
-      )[p];
-      return `/${v}`;
-    };
-    result = result.replace(reg, replacer);
-  }
-  if (query) {
-    result = `${result}${encodeQueryString(query, false)}`;
-  }
-  return result;
-}
-
-export function toUrlInstance(url: string | UrlConfig | URL) {
-  if (url instanceof URL) {
-    return url;
-  }
-  let urlStr = url as string;
-  if (isPlainObject(url)) {
-    urlStr = configToUrlStr(url as UrlConfig);
-  }
-  const startsWithProtocol = /\w+:/.test(urlStr);
-  if (!startsWithProtocol) {
-    urlStr = 'http://127.0.0.1' + (urlStr.startsWith('/') ? '' : '/') + url;
-  }
-  return new URL(urlStr);
 }
 
 export function removeLastSlash(pathname: string) {
