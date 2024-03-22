@@ -189,52 +189,77 @@ export function forEach(
 }
 
 /**
- * Function equal to merge with the difference being that no reference
- * to original objects is kept.
- * NOTICE: all members in args should be the same, as object or array
- * @see merge
- * @param {Object} obj1 Object to merge
- * @returns {Object} Result of all merge properties
+ * Deep merge several params value into a totally new object.
+ * NOTICE:
+ * All Params should be object with same type(Array or PlainObject), or the merged value is the last one
+ * If type is not object, latter value will override previous value
  */
+// export function deepMerge<T, U>(source1: T, source2: U): T & U;
+// export function deepMerge<T, U, V>(source1: T, source2: U, source3: V): T & U & V;
+// export function deepMerge<T, U, V, W>(source1: T, source2: U, source3: V, source4: W): T & U & V & W;
+// export function deepMerge(...sources: any[]): any;
+export const deepMerge: DeepMerge = customDeepMerge();
+interface DeepMerge {
+  <T, U>(source1: T, source2: U): T & U;
+  <T, U, V>(source1: T, source2: U, source3: V): T & U & V;
+  <T, U, V, W>(source1: T, source2: U, source3: V, source4: W): T & U & V & W;
+  (...sources: any[]): any;
+}
 
-export function deepMerge<T, U>(source1: T, source2: U): T & U;
-export function deepMerge<T, U, V>(source1: T, source2: U, source3: V): T & U & V;
-export function deepMerge<T, U, V, W>(source1: T, source2: U, source3: V, source4: W): T & U & V & W;
-export function deepMerge(...sources: any[]): any;
-export function deepMerge(
-  ...args: Array<{
-    [key: string]: any;
-  }>
-) {
-  let result: {
-    [key: string]: any;
-  } = {};
-  if (Array.isArray(args[0])) {
-    result = [];
-  }
-  const assignValue = (val: any, key: string | number) => {
-    if (isDate(val)) {
-      result[key] = new Date(val.getTime());
-    } else if (isRegExp(val) || isFormData(val) || isFunction(val) || null == val) {
-      result[key] = val;
-    } else if (Array.isArray(val)) {
-      // override if origin is Array
-      result[key] = deepMerge(val);
-    } else if (isPlainObject(val)) {
-      if (isPlainObject(result[key])) {
-        result[key] = deepMerge(result[key], val);
-      } else {
-        result[key] = deepMerge({}, val);
-      }
-    } else {
-      result[key] = val;
+export function customDeepMerge(options?: {mergeArraySolution?: 'concat' | 'override'}): DeepMerge {
+  const {mergeArraySolution = 'override'} = options ?? {};
+  return function deepMerge(
+    ...args: Array<{
+      [key: string]: any;
+    }>
+  ) {
+    if (args.length === 0) {
+      return undefined;
     }
+    const [firstArg] = args;
+    if (!isObject(firstArg)) {
+      return firstArg;
+    }
+    const firstArgIsArray = Array.isArray(firstArg);
+    const result: object | Array<any> = firstArgIsArray ? [] : {};
+    const assignValue = (value: any, key: string | number) => {
+      if (isDate(value)) {
+        result[key] = new Date(value.getTime());
+      } else if (
+        isRegExp(value) ||
+        isFormData(value) ||
+        isFunction(value) ||
+        null == value ||
+        undefined === value
+      ) {
+        result[key] = value;
+      } else if (isObject(value)) {
+        const previousValue = result[key];
+        if (previousValue === undefined) {
+          result[key] = value;
+        } else {
+          const previousIsArray = Array.isArray(previousValue);
+          const currentIsArray = Array.isArray(value);
+          if (mergeArraySolution === 'concat' && previousIsArray && currentIsArray) {
+            result[key] = [...result[key], ...value];
+          } else {
+            result[key] = deepMerge(previousValue, value);
+          }
+        }
+      } else {
+        result[key] = value;
+      }
+    };
+    for (const it of args) {
+      if (!isObject(it)) {
+        continue;
+      }
+      for (const [key, value] of Object.entries(it)) {
+        assignValue(value, key);
+      }
+    }
+    return result;
   };
-
-  for (let i = 0, l = args.length; i < l; i++) {
-    forEach(args[i], assignValue);
-  }
-  return result;
 }
 
 /** deep clone value with any type  */
@@ -487,7 +512,7 @@ export function throttle<T extends (...args: any[]) => void>(
     last_exec = curr;
     fn.apply(context, args);
   }
-  return function(...args_: any[]) {
+  return function (...args_: any[]) {
     curr = +new Date();
     // @ts-ignore
     context = this as any;

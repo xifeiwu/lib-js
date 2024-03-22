@@ -1,6 +1,14 @@
 import {ok, deepStrictEqual} from 'assert';
 import * as assert from 'assert';
-import {FilterKeyType, deepClone, deepEqual, isPlainObject, overrideObj} from './utils';
+import {
+  FilterKeyType,
+  deepClone,
+  deepEqual,
+  deepMerge,
+  customDeepMerge,
+  isPlainObject,
+  overrideObj,
+} from './utils';
 
 export function testIsPlainObject() {
   console.log(isPlainObject({}));
@@ -8,6 +16,50 @@ export function testIsPlainObject() {
   console.log(isPlainObject(new A()));
   console.log(isPlainObject([1, 2, 3]));
   console.log(isPlainObject(new Date()));
+}
+
+async function runCase(options: {desc?: string; func: () => void}) {
+  const {desc, func} = options;
+  console.log(`run test case: ${desc}`);
+  await func();
+}
+export function testDeepMerge() {
+  runCase({
+    desc: `get cusotmized deepMerge with config mergeArraySolution = 'concat'`,
+    func() {
+      const deepMerge = customDeepMerge({
+        mergeArraySolution: 'concat',
+      });
+      const testData: Array<{params: any[]; expected}> = [
+        {
+          params: [
+            {
+              path: '/user/:id/:props',
+              query: {
+                suffix: [2],
+              },
+            },
+            {
+              path: '/user/:id',
+              query: {
+                suffix: [1, true],
+              },
+            },
+          ],
+          expected: {
+            path: '/user/:id',
+            query: {
+              suffix: [2, 1, true],
+            },
+          },
+        },
+      ];
+      for (const it of testData) {
+        const result = deepMerge(...it.params);
+        assert.deepEqual(it.expected, result);
+      }
+    },
+  });
 }
 
 export function testOverrideObj() {
