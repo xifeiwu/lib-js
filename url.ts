@@ -176,7 +176,10 @@ export function configToUrlStr(config: UrlConfig) {
   return result;
 }
 
-export function toUrlInstance(url: string | UrlConfig) {
+export function toUrlInstance(url: string | UrlConfig | URL) {
+  if (url instanceof URL) {
+    return url;
+  }
   let urlStr = url as string;
   if (isPlainObject(url)) {
     urlStr = configToUrlStr(url as UrlConfig);
