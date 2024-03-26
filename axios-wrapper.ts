@@ -9,28 +9,30 @@ export type GeneralRequestConfig<T> = Pick<UrlProps, 'pathname' | 'pathnameParam
  * Here just describe modified type to handle pathnameParams which not existed in axios.
  * In order to use this type and logic, you need to import the following logic to your project's service layer.
  */
-// import axios, {AxiosRequestConfig} from 'axios';
-// import {GeneralRequestConfig, urlPropsToHref} from '@modules/lib/fe';
+// import axios, {AxiosError, AxiosRequestConfig, AxiosResponse} from 'axios';
+
 // export type IRequestConfig = GeneralRequestConfig<AxiosRequestConfig>;
-/**
- * generate custom axios request
- */
+// export type RequestFunc = <T>(config: IRequestConfig) => Promise<AxiosResponse<T>>;
+// /**
+//  * generate custom axios request
+//  */
 // export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
 //   const instance = axios.create(defaultConfig);
 //   return async function request<T>(requestConfig: IRequestConfig) {
 //     const {url, pathname, pathnameParams, query, ...rest} = requestConfig;
-//     requestConfig.url = urlPropsToHref({
+//     const finalUrl = urlPropsToHref({
 //       pathname: url ? url : pathname,
 //       pathnameParams,
 //       query,
 //     });
 //     try {
-//       return await instance.request<T>(rest);
+//       return await instance.request<T>({...rest, url: finalUrl});
 //     } catch (err) {
 //       throw err;
 //     }
 //   };
 // }
+
 
 /** A request interceptor to handle url */
 // export function requestInterceptor4Path<Config extends IPath>(config: Config) {
