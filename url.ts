@@ -99,6 +99,12 @@ export function urlPropsToHref(props: Partial<UrlProps>) {
       }
       origin = originProps.origin;
     }
+    if (origin.startsWith('/')) {
+      origin = origin.substring(1);
+    }
+    if (!pathname.startsWith('/')) {
+      pathname = '/' + pathname;
+    }
     href = `${origin}${pathname}${encodeQueryString(query, false)}${hash}`;
   }
   return href;
