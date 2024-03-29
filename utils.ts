@@ -1,7 +1,5 @@
 import {base64Map} from './transform';
 
-const toString = Object.prototype.toString;
-
 export function isNumber(val: any) {
   return typeof val === 'number' && !isNaN(parseFloat(val + '')) && isFinite(val);
 }
@@ -19,15 +17,15 @@ export function isBoolean(v: any) {
 }
 
 export function isDate(val: any) {
-  return toString.call(val) === '[object Date]';
+  return Object.prototype.toString.call(val) === '[object Date]';
 }
 
 export function isFile(val: any) {
-  return toString.call(val) === '[object File]';
+  return Object.prototype.toString.call(val) === '[object File]';
 }
 
 export function isBlob(val: any) {
-  return toString.call(val) === '[object Blob]';
+  return Object.prototype.toString.call(val) === '[object Blob]';
 }
 
 export function isBuffer(obj: any) {
@@ -93,6 +91,29 @@ export function isArrayBuffer(val: any) {
   return toString.call(val) === '[object ArrayBuffer]';
 }
 
+export function toInt(value: any) {
+  if (isNumber(value)) {
+    return value;
+  }
+  if (isString(value)) {
+    const result = parseInt(value);
+    if (!Number.isNaN(result)) {
+      return result;
+    }
+  }
+  throw new Error(`Not Number Format Error: ${value}`);
+}
+
+export function toString(value: any) {
+  if (isString(value)) {
+    return value;
+  }
+  if (isObject(value)) {
+    return JSON.stringify(value);
+  }
+  return String(value);
+}
+
 /**
  * Checking if the Uint8Array exists and if it does, it returns a function that checks if the
  * thing passed in is an instance of Uint8Array
@@ -147,6 +168,7 @@ export function startsWith(str: string, prefix: string) {
 }
 
 /**
+ * @deprecated replaced by Object.entries()
  * Iterate over an Array or an Object invoking a function for each item.
  *
  * If `obj` is an Array callback will be called passing
