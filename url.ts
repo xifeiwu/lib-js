@@ -18,9 +18,11 @@ import {customDeepMerge, deepMerge, isObject, isPlainObject, isString} from './u
  * All independent parts of url in format of JSON.
  * The advantage of this type is each part of url described seperately and easy for handling and compare.
  */
-export interface UrlProps extends Partial<Pick<URL, 'href' | 'origin' | 'pathname' | 'hash'>> {
+export interface UrlProps extends Partial<Pick<URL, 'href' | 'pathname' | 'hash'>> {
   /** For compatible with axios, url may stands for origin or pathname + query */
   url?: string;
+  /** Not use URL['origin'] as it is readonly */
+  origin?: string;
   query?: {[key: string]: any | Array<any>};
   /**
    * variable in path, support the format:
@@ -92,7 +94,7 @@ export function urlPropsToHref(props: Partial<UrlProps>) {
   }
   // let {origin = defaultOrigin} = props;
   if (href === undefined) {
-    let {pathname = '/', pathnameParams, query = {}, hash = ''} = props;
+    let {pathnameParams, query = {}, hash = ''} = props;
     pathname = applyPathnameParams(pathname, pathnameParams);
     if (originReg.test(origin)) {
       const originProps = urlInstanceToProps(new URL(origin));
@@ -114,7 +116,7 @@ export function urlPropsToHref(props: Partial<UrlProps>) {
     if (!pathname.startsWith('/')) {
       pathname = '/' + pathname;
     }
-    href = `${origin}${pathname}${encodeQueryString(query, false)}${hash}`;
+    href = `${origin ?? defaultOrigin}${pathname}${encodeQueryString(query, false)}${hash}`;
   }
   return href;
 }
@@ -123,7 +125,6 @@ export function urlPropsToInstance(props: Partial<UrlProps>) {
   if (props.origin === undefined) {
     props = {
       ...props,
-      origin: defaultOrigin,
     };
   }
   const href = urlPropsToHref(props);
@@ -294,7 +295,7 @@ export function normalizeUrl(...args: string[]) {
  * @returns
  */
 export function concatPath(...pathList: string[]) {
-  pathList = pathList.filter(it => it.length > 0);
+  pathList = pathList.filter(it => it && it.length > 0);
   const argLength = pathList.length;
   let prefix = '';
   let suffix = '';
