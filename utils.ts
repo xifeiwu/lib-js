@@ -91,7 +91,7 @@ export function isArrayBuffer(val: any) {
   return toString.call(val) === '[object ArrayBuffer]';
 }
 
-export function toInt(value: any) {
+export function toInt(value: any, strict = true): number | undefined {
   if (isNumber(value)) {
     return value;
   }
@@ -101,7 +101,10 @@ export function toInt(value: any) {
       return result;
     }
   }
-  throw new Error(`Not Number Format Error: ${value}`);
+  if (strict) {
+    throw new Error(`Not Number Format Error: ${value}`);
+  }
+  return undefined;
 }
 
 export function toString(value: any) {
