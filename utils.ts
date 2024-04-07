@@ -97,12 +97,12 @@ export function toInt(value: any, strict = true): number | undefined {
   }
   if (isString(value)) {
     const result = parseInt(value);
-    if (!Number.isNaN(result)) {
+    if (isNumber(result)) {
       return result;
     }
   }
   if (strict) {
-    throw new Error(`Not Number Format Error: ${value}`);
+    throw new Error(`Error, Not Number Format: ${value}`);
   }
   return undefined;
 }
