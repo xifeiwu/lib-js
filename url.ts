@@ -19,6 +19,8 @@ import {customDeepMerge, deepMerge, isObject, isPlainObject, isString} from './u
  * The advantage of this type is each part of url described seperately and easy for handling and compare.
  */
 export interface UrlProps extends Partial<Pick<URL, 'href' | 'origin' | 'pathname' | 'hash'>> {
+  /** For compatible with axios, url may stands for origin or pathname + query */
+  url?: string;
   query?: {[key: string]: any | Array<any>};
   /**
    * variable in path, support the format:
@@ -80,7 +82,14 @@ function convertQueryValueToArray(query: UrlProps['query']) {
  * pathname can include origin part
  */
 export function urlPropsToHref(props: Partial<UrlProps>) {
-  let {origin = '', href} = props;
+  let {origin = '', href, url, pathname} = props;
+  if (url) {
+    if (originReg.test(url) && !origin) {
+      origin = url;
+    } else if (!pathname) {
+      pathname = url;
+    }
+  }
   // let {origin = defaultOrigin} = props;
   if (href === undefined) {
     let {pathname = '/', pathnameParams, query = {}, hash = ''} = props;
