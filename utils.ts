@@ -42,7 +42,7 @@ export function isObject(val: any) {
 }
 export function isPlainObject(obj: any) {
   const hasOwn = Object.prototype.hasOwnProperty;
-  if (!obj || toString.call(obj) !== '[object Object]') {
+  if (!obj || Object.prototype.toString.call(obj) !== '[object Object]') {
     return false;
   }
 
@@ -76,7 +76,7 @@ export function isUndefined(val: any) {
 }
 
 export function isFunction(val: any) {
-  const toStr = toString.call(val);
+  const toStr = Object.prototype.toString.call(val);
   return toStr === '[object Function]' || toStr === '[object AsyncFunction]';
 }
 
@@ -84,11 +84,11 @@ export function isArray(arr: any) {
   if (typeof Array.isArray === 'function') {
     return Array.isArray(arr);
   }
-  return toString.call(arr) === '[object Array]';
+  return Object.prototype.toString.call(arr) === '[object Array]';
 }
 
 export function isArrayBuffer(val: any) {
-  return toString.call(val) === '[object ArrayBuffer]';
+  return Object.prototype.toString.call(val) === '[object ArrayBuffer]';
 }
 
 export function toInt(value: any, strict = true): number | undefined {
