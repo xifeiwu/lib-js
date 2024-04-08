@@ -19,7 +19,8 @@ import {customDeepMerge, deepMerge, isObject, isPlainObject, isString} from './u
  * The advantage of this type is each part of url described seperately and easy for handling and compare.
  */
 export interface UrlProps extends Partial<Pick<URL, 'href' | 'pathname' | 'hash'>> {
-  /** For compatible with axios, url may stands for origin or pathname + query */
+  /** For compatible with axios, url may stands for origin or pathname + query + hash */
+  /** @deprecated will remove url property */
   url?: string;
   /** Not use URL['origin'] as it is readonly */
   origin?: string;
