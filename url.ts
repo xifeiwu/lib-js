@@ -19,8 +19,11 @@ import {customDeepMerge, deepMerge, isObject, isPlainObject, isString} from './u
  * The advantage of this type is each part of url described seperately and easy for handling and compare.
  */
 export interface UrlProps extends Partial<Pick<URL, 'href' | 'pathname' | 'hash'>> {
-  /** For compatible with axios, url may stands for origin or pathname + query + hash */
-  /** @deprecated will remove url property */
+  /**
+   * url is totally different from other properties which belongs to URL standard.
+   * It stands for  href or pathname + query + hash in axios.
+   * url will be used first than other properties
+   */
   url?: string;
   /** Not use URL['origin'] as it is readonly */
   origin?: string;
@@ -37,12 +40,66 @@ export interface UrlProps extends Partial<Pick<URL, 'href' | 'pathname' | 'hash'
 }
 
 /**
+ * @deprecated by concatPath
+ *
+ * @param args Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
+ * @returns
+ */
+export function normalizeUrl(...args: string[]) {
+  return concatPath(...args);
+}
+/**
+ * Concat all parts of url, preserve the first / and last /
+ * @param pathList Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
+ * @returns
+ */
+export function concatPath(...pathList: string[]) {
+  pathList = pathList.filter(it => it && it.length > 0);
+  const argLength = pathList.length;
+  let prefix = '';
+  let suffix = '';
+  if (argLength > 0) {
+    if (pathList[0].startsWith('/')) {
+      pathList[0] = pathList[0].substring(1);
+      prefix = '/';
+    }
+  }
+  if (pathList.length > 1) {
+    if (pathList[argLength - 1].endsWith('/')) {
+      pathList[argLength - 1] = pathList[argLength - 1].substring(1);
+      suffix = '/';
+    }
+  }
+  return [
+    prefix,
+    pathList
+      .join('/')
+      .split('/')
+      .filter(it => it)
+      .join('/'),
+    suffix,
+  ].join('');
+}
+
+export function concatOriginWithPathname(origin: string, pathname: string) {
+  if (origin.endsWith('/')) {
+    origin = origin.substring(0, origin.length - 1);
+  }
+  if (!pathname.startsWith('/')) {
+    pathname = '/' + pathname;
+  }
+  return origin + pathname;
+}
+/**
  * Replace params on pathname:
  * '/v1.0/{groupId}/memeber/{useId}'
  * or
  * '/v1.0/:groupId/memeber/:useId'
  */
 export function applyPathnameParams(pathname: string, pathnameParams?: UrlProps['pathnameParams']) {
+  if (!isString(pathname)) {
+    return '';
+  }
   if (!pathnameParams || !isPlainObject(pathnameParams)) {
     return pathname;
   }
@@ -61,6 +118,7 @@ export function applyPathnameParams(pathname: string, pathnameParams?: UrlProps[
 }
 
 const defaultOrigin = 'http://undefine';
+/** string is in format of origin or href */
 const originReg = /^[\w]+:\/\/[\w\.]+/;
 
 /**
@@ -78,6 +136,25 @@ function convertQueryValueToArray(query: UrlProps['query']) {
     };
   }, {});
 }
+
+/**
+ *
+ * @param props
+ * @returns
+ */
+function handleUrl(props: Partial<UrlProps>) {
+  let {origin = '', href, url, pathname} = props;
+  if (url === undefined) {
+    return urlPropsToHref(props);
+  }
+  // url stands for href
+  if (originReg.test(url)) {
+    return url;
+  }
+  // url stands for pathname + query + hash
+  return origin + url;
+}
+
 /**
  * Convert UrlProps to href(if origin exist on props) or full pathname: /query?name=Jonathan%20Smith&age=18
  * Notice:
@@ -85,40 +162,38 @@ function convertQueryValueToArray(query: UrlProps['query']) {
  * pathname can include origin part
  */
 export function urlPropsToHref(props: Partial<UrlProps>) {
-  let {origin = '', href, url, pathname} = props;
+  let {origin = '', href, url, pathname, pathnameParams, query, hash = ''} = props;
   if (url) {
-    if (originReg.test(url) && !origin) {
-      origin = url;
-    } else if (!pathname) {
-      pathname = url;
+    return handleUrl(props);
+  }
+  if (pathnameParams === undefined && query === undefined) {
+    if (href) {
+      return href;
     }
   }
-  // let {origin = defaultOrigin} = props;
-  if (href === undefined) {
-    let {pathnameParams, query = {}, hash = ''} = props;
+  /** should parse href/origin when props have pathnameParams or query */
+  const asModel = href ?? origin;
+  if (originReg.test(asModel)) {
+    const originProps = urlInstanceToProps(new URL(asModel));
+    /** Merge props with pathname and query from origin */
+    if (originProps.pathname !== '/') {
+      pathname = concatPath(originProps.pathname, pathname);
+    }
+    if (originProps.query && query) {
+      query = customDeepMerge({mergeArraySolution: 'concat'})(
+        convertQueryValueToArray(originProps.query),
+        convertQueryValueToArray(query)
+      );
+    }
+    origin = originProps.origin;
+  }
+  if (pathnameParams) {
     pathname = applyPathnameParams(pathname, pathnameParams);
-    if (originReg.test(origin)) {
-      const originProps = urlInstanceToProps(new URL(origin));
-      /** Merge props with pathname and query from origin */
-      if (originProps.pathname !== '/') {
-        pathname = concatPath(originProps.pathname, pathname);
-      }
-      if (originProps.query) {
-        query = customDeepMerge({mergeArraySolution: 'concat'})(
-          convertQueryValueToArray(originProps.query),
-          convertQueryValueToArray(query)
-        );
-      }
-      origin = originProps.origin;
-    }
-    if (origin.startsWith('/')) {
-      origin = origin.substring(1);
-    }
-    if (!pathname.startsWith('/')) {
-      pathname = '/' + pathname;
-    }
-    href = `${origin ?? defaultOrigin}${pathname}${encodeQueryString(query, false)}${hash}`;
   }
+  href = `${concatOriginWithPathname(origin ?? defaultOrigin, pathname)}${encodeQueryString(
+    query,
+    false
+  )}${hash}`;
   return href;
 }
 
@@ -162,9 +237,21 @@ export function urlInstanceToProps(url: URL) {
   }
   return result;
 }
+export function toUrlProps(url: URL | string) {
+  if (isString(url)) {
+    if (!originReg.test(url as string)) {
+      url = concatOriginWithPathname(defaultOrigin, url as string);
+    }
+    return urlInstanceToProps(new URL(url));
+  }
+  return urlInstanceToProps(url as URL);
+}
 
 export function encodeQueryString(query: UrlProps['query'], trimQuestionMark = true): string {
   let cnt = 0;
+  if (!query) {
+    return '';
+  }
   const ret = Object.entries(query).reduce<string>((sum, [key, value]) => {
     if (typeof value === 'undefined') {
       return sum;
@@ -279,46 +366,4 @@ export function removeLastSlash(pathname: string) {
     return pathname.substring(0, pathname.length - 1);
   }
   return pathname;
-}
-
-/**
- * @deprecated by concatPath
- *
- * @param args Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
- * @returns
- */
-export function normalizeUrl(...args: string[]) {
-  return concatPath(...args);
-}
-/**
- * Concat all parts of url, preserve the first / and last /
- * @param pathList Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
- * @returns
- */
-export function concatPath(...pathList: string[]) {
-  pathList = pathList.filter(it => it && it.length > 0);
-  const argLength = pathList.length;
-  let prefix = '';
-  let suffix = '';
-  if (argLength > 0) {
-    if (pathList[0].startsWith('/')) {
-      pathList[0] = pathList[0].substring(1);
-      prefix = '/';
-    }
-  }
-  if (pathList.length > 1) {
-    if (pathList[argLength - 1].endsWith('/')) {
-      pathList[argLength - 1] = pathList[argLength - 1].substring(1);
-      suffix = '/';
-    }
-  }
-  return [
-    prefix,
-    pathList
-      .join('/')
-      .split('/')
-      .filter(it => it)
-      .join('/'),
-    suffix,
-  ].join('');
 }

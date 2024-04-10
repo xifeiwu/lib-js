@@ -153,7 +153,7 @@ export function testUrlPropsToHref() {
     {
       props: {
         // origin: 'http://127.0.0.1/url-prefix?suffix=2',
-        pathname: 'http://127.0.0.1/url-prefix/user/:id/:prop',
+        href: 'http://127.0.0.1/url-prefix/user/:id/:prop',
         pathnameParams: {
           id: 1,
           prop: 'age',
@@ -170,6 +170,7 @@ export function testUrlPropsToHref() {
   for (const it of testData) {
     const {props, expected} = it;
     assert.equal(expected, urlPropsToHref(props));
+    console.log(`meet expect for ${expected}`);
   }
   // console.log(href);
 }

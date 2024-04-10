@@ -1,8 +1,13 @@
 import {UrlProps} from './url';
 
-export type GeneralRequestConfig<T> = Pick<UrlProps, 'pathname' | 'pathnameParams' | 'query'> & {
-  url?: string;
-} & T;
+/**
+ * NOTICE: try not use url of AxiosRequestConfig as it is not very clear: whether it is pathname or origin name, or href?
+ */
+export type GeneralRequestConfig<T> = Pick<
+  UrlProps,
+  'href' | 'origin' | 'pathname' | 'pathnameParams' | 'query' | 'hash' | 'url'
+> &
+  T;
 
 /**
  * Change: remove axios dependency from lib/fe to avoid installing axios on every project that use this common lib.
@@ -19,12 +24,8 @@ export type GeneralRequestConfig<T> = Pick<UrlProps, 'pathname' | 'pathnameParam
 // export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
 //   const instance = axios.create(defaultConfig);
 //   return async function request<T>(requestConfig: IRequestConfig) {
-//     const {url, pathname, pathnameParams, query, ...rest} = requestConfig;
-//     const finalUrl = urlPropsToHref({
-//       pathname: url ? url : pathname,
-//       pathnameParams,
-//       query,
-//     });
+//     const {href, origin, pathname, pathnameParams, query, hash, url, ...rest} = requestConfig;
+//     const finalUrl = urlPropsToHref({href, origin, pathname, pathnameParams, query, hash, url});
 //     try {
 //       return await instance.request<T>({...rest, url: finalUrl});
 //     } catch (err) {
@@ -32,7 +33,6 @@ export type GeneralRequestConfig<T> = Pick<UrlProps, 'pathname' | 'pathnameParam
 //     }
 //   };
 // }
-
 
 /** A request interceptor to handle url */
 // export function requestInterceptor4Path<Config extends IPath>(config: Config) {
