@@ -238,10 +238,12 @@ export function customDeepMerge(options?: {mergeArraySolution?: 'concat' | 'over
       [key: string]: any;
     }>
   ) {
-    if (args.length === 0) {
+    /** Only object is mergeable */
+    const filteredArgs = args.filter(it => isObject(it));
+    const [firstArg] = filteredArgs;
+    if (filteredArgs.length === 0) {
       return undefined;
     }
-    const [firstArg] = args;
     if (!isObject(firstArg)) {
       return firstArg;
     }
@@ -275,10 +277,7 @@ export function customDeepMerge(options?: {mergeArraySolution?: 'concat' | 'over
         result[key] = value;
       }
     };
-    for (const it of args) {
-      if (!isObject(it)) {
-        continue;
-      }
+    for (const it of filteredArgs) {
       for (const [key, value] of Object.entries(it)) {
         assignValue(value, key);
       }
