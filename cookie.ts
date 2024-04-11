@@ -13,24 +13,28 @@ export function cookieRewrite(value, property: 'domain' | 'path', rule: object |
       return cookieRewrite(it, property, rule);
     });
   }
-  return value.replace(
-    new RegExp('(;\\s*' + property + '=)([^;]+)', 'i'),
-    function(match, prefix, previousValue) {
-      let newValue: null | string = null;
-      if (isString(rule)) {
-        newValue = rule as string;
-      } else if (isPlainObject(rule)) {
-        if (Object.prototype.hasOwnProperty.call(rule, previousValue)) {
-          newValue = rule[previousValue];
-        } else if (Object.prototype.hasOwnProperty.call(rule, '*')) {
-          newValue = rule['*'];
-        }
-      }
-      if (newValue !== null) {
-        return prefix + newValue;
-      } else {
-        return match;
+  return value.replace(new RegExp('(;\\s*' + property + '=)([^;]+)', 'i'), (match, prefix, previousValue) => {
+    let newValue: null | string = null;
+    if (isString(rule)) {
+      newValue = rule as string;
+    } else if (isPlainObject(rule)) {
+      if (Object.prototype.hasOwnProperty.call(rule, previousValue)) {
+        newValue = rule[previousValue];
+      } else if (Object.prototype.hasOwnProperty.call(rule, '*')) {
+        newValue = rule['*'];
       }
     }
-  );
+    if (newValue !== null) {
+      return prefix + newValue;
+    } else {
+      return match;
+    }
+  });
+}
+
+export function cookieObjToStr(cookies: object) {
+  const str = Object.entries(cookies)
+    .map(([key, value]) => `${key}=${value}`)
+    .join(';');
+  return str;
 }
