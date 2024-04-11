@@ -82,6 +82,12 @@ export function concatPath(...pathList: string[]) {
 }
 
 export function concatOriginWithPathname(origin: string, pathname: string) {
+  if (!isString(origin)) {
+    origin = '';
+  }
+  if (!isString(pathname)) {
+    pathname = '';
+  }
   if (origin.endsWith('/')) {
     origin = origin.substring(0, origin.length - 1);
   }
@@ -155,6 +161,13 @@ function handleUrl(props: Partial<UrlProps>) {
   return origin + url;
 }
 
+export function getUrlPropsFromConfig<T extends UrlProps>(props: T) {
+  const {href, origin, pathname, pathnameParams, query, hash, url, ...restProps} = props;
+  return {
+    urlProps: {href, origin, pathname, pathnameParams, query, hash, url},
+    restProps,
+  };
+}
 /**
  * Convert UrlProps to href(if origin exist on props) or full pathname: /query?name=Jonathan%20Smith&age=18
  * Notice:
@@ -162,9 +175,26 @@ function handleUrl(props: Partial<UrlProps>) {
  * pathname can include origin part
  */
 export function urlPropsToHref(props: Partial<UrlProps>) {
-  let {origin = '', href, url, pathname, pathnameParams, query, hash = ''} = props;
-  if (url) {
-    return handleUrl(props);
+  let {origin = '', href, url, pathname, pathnameParams, query, hash} = props;
+  if (url !== undefined) {
+    if (originReg.test(url)) {
+      if (href === undefined) {
+        /** url as href */
+        href = url;
+      }
+    } else {
+      /** url as pathname + query + bash */
+      const originProps = urlInstanceToProps(new URL(concatOriginWithPathname(defaultOrigin, url)));
+      if (!pathname) {
+        pathname = originProps.pathname;
+      }
+      if (!query) {
+        query = originProps.query;
+      }
+      if (!hash) {
+        hash = originProps.hash;
+      }
+    }
   }
   if (pathnameParams === undefined && query === undefined) {
     if (href) {
@@ -190,10 +220,9 @@ export function urlPropsToHref(props: Partial<UrlProps>) {
   if (pathnameParams) {
     pathname = applyPathnameParams(pathname, pathnameParams);
   }
-  href = `${concatOriginWithPathname(origin ?? defaultOrigin, pathname)}${encodeQueryString(
-    query,
-    false
-  )}${hash}`;
+  href = `${concatOriginWithPathname(origin ?? defaultOrigin, pathname)}${encodeQueryString(query, false)}${
+    hash ?? ''
+  }`;
   return href;
 }
 

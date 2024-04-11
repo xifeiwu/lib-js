@@ -103,6 +103,18 @@ export function testUrlPropsToHref() {
   const testData: Array<{props: UrlProps; expected: string}> = [
     {
       props: {
+        url: 'http://elif.site/api/debug/:action',
+        pathnameParams: {
+          action: 'echo',
+        },
+        query: {
+          ts: 123,
+        },
+      },
+      expected: 'http://elif.site/api/debug/echo?ts=123',
+    },
+    {
+      props: {
         pathname: '/user/:id/:prop',
         pathnameParams: {
           id: 1,

@@ -1,4 +1,4 @@
-import {UrlProps} from './url';
+import {UrlProps, getUrlPropsFromConfig, urlPropsToHref} from './url';
 
 /**
  * NOTICE: try not use url of AxiosRequestConfig as it is not very clear: whether it is pathname or origin name, or href?
@@ -14,6 +14,7 @@ export type GeneralRequestConfig<T> = Pick<
  * Here just describe modified type to handle pathnameParams which not existed in axios.
  * In order to use this type and logic, you need to import the following logic to your project's service layer.
  */
+// import {UrlProps, getUrlPropsFromConfig, urlPropsToHref} from './url';
 // import axios, {AxiosError, AxiosRequestConfig, AxiosResponse} from 'axios';
 
 // export type IRequestConfig = GeneralRequestConfig<AxiosRequestConfig>;
@@ -24,10 +25,10 @@ export type GeneralRequestConfig<T> = Pick<
 // export function axiosRequestFactory(defaultConfig: IRequestConfig = {}) {
 //   const instance = axios.create(defaultConfig);
 //   return async function request<T>(requestConfig: IRequestConfig) {
-//     const {href, origin, pathname, pathnameParams, query, hash, url, ...rest} = requestConfig;
-//     const finalUrl = urlPropsToHref({href, origin, pathname, pathnameParams, query, hash, url});
+//     const {urlProps, restProps} = getUrlPropsFromConfig(requestConfig);
+//     const finalUrl = urlPropsToHref(urlProps);
 //     try {
-//       return await instance.request<T>({...rest, url: finalUrl});
+//       return await instance.request<T>({...restProps, url: finalUrl});
 //     } catch (err) {
 //       throw err;
 //     }
