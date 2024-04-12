@@ -241,6 +241,9 @@ export function toUrlInstance(url: string | URL | UrlProps) {
     return url;
   }
   if (isString(url)) {
+    if (!originReg.test(url as string)) {
+      url = concatOriginWithPathname(defaultOrigin, url as string);
+    }
     return new URL(url as string);
   }
   return urlPropsToInstance(url as UrlProps);
