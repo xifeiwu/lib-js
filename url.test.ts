@@ -1,5 +1,5 @@
 import assert from 'assert';
-import {UrlProps, applyPathnameParams, urlPropsToHref} from './url';
+import {UrlProps, applyPathnameParams, getUrlPropsFromConfig, urlPropsToHref} from './url';
 
 export function testURLProps() {
   const str =
@@ -185,4 +185,23 @@ export function testUrlPropsToHref() {
     console.log(`meet expect for ${expected}`);
   }
   // console.log(href);
+}
+
+export async function testUrlPropsFromConfig() {
+  const requestConfig = {
+    origin: undefined,
+    url: '/v1.0/ai-alerts/sensitivity?mode=app',
+    method: 'GET',
+    headers: {
+      'sec-fetch-site': 'same-origin',
+      'sec-ch-ua-platform': '"macOS"',
+      'trace-id': '00000000000000000000000000000000',
+      connection: 'close',
+      origin: 'https://pulse-gcp.qe2.conviva.com',
+    },
+    href: 'https://instant-filter-server-gcp.qe2.conviva.com/v1.0/ai-alerts/sensitivity?mode=app',
+  };
+  const {urlProps} = getUrlPropsFromConfig(requestConfig);
+  const href = urlPropsToHref(urlProps);
+  assert.equal(href, requestConfig.href);
 }

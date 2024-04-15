@@ -176,23 +176,23 @@ export function getUrlPropsFromConfig<T extends UrlProps>(props: T) {
  */
 export function urlPropsToHref(props: Partial<UrlProps>) {
   let {origin = '', href, url, pathname, pathnameParams, query, hash} = props;
-  if (url !== undefined) {
+  if (href === undefined && url !== undefined) {
     if (originReg.test(url)) {
-      if (href === undefined) {
-        /** url as href */
-        href = url;
-      }
+      /** url as href */
+      href = url;
     } else {
-      /** url as pathname + query + bash */
-      const originProps = urlInstanceToProps(new URL(concatOriginWithPathname(defaultOrigin, url)));
-      if (!pathname) {
-        pathname = originProps.pathname;
-      }
-      if (!query) {
-        query = originProps.query;
-      }
-      if (!hash) {
-        hash = originProps.hash;
+      if (pathname === undefined && query == undefined) {
+        /** url as pathname + query + bash */
+        const originProps = urlInstanceToProps(new URL(concatOriginWithPathname(defaultOrigin, url)));
+        if (!pathname) {
+          pathname = originProps.pathname;
+        }
+        if (!query) {
+          query = originProps.query;
+        }
+        if (!hash) {
+          hash = originProps.hash;
+        }
       }
     }
   }
