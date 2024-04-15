@@ -91,7 +91,7 @@ export function isArrayBuffer(val: any) {
   return Object.prototype.toString.call(val) === '[object ArrayBuffer]';
 }
 
-export function toInt(value: any, strict = true): number | undefined {
+export function toInt(value: any, strict = false): number | undefined {
   if (isNumber(value)) {
     return value;
   }
