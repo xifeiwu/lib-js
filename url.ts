@@ -38,6 +38,8 @@ export interface UrlProps extends Partial<Pick<URL, 'href' | 'pathname' | 'hash'
     [key: string]: any;
   };
 }
+/** show value of each part of href */
+export type NormalizedUrlProps = Omit<UrlProps, 'href' | 'url'>;
 
 /**
  * @deprecated by concatPath
@@ -143,24 +145,6 @@ function convertQueryValueToArray(query: UrlProps['query']) {
   }, {});
 }
 
-/**
- *
- * @param props
- * @returns
- */
-function handleUrl(props: Partial<UrlProps>) {
-  let {origin = '', href, url, pathname} = props;
-  if (url === undefined) {
-    return urlPropsToHref(props);
-  }
-  // url stands for href
-  if (originReg.test(url)) {
-    return url;
-  }
-  // url stands for pathname + query + hash
-  return origin + url;
-}
-
 export function getUrlPropsFromConfig<T extends UrlProps>(props: T) {
   const {href, origin, pathname, pathnameParams, query, hash, url, ...restProps} = props;
   return {
@@ -168,21 +152,20 @@ export function getUrlPropsFromConfig<T extends UrlProps>(props: T) {
     restProps,
   };
 }
-/**
- * Convert UrlProps to href(if origin exist on props) or full pathname: /query?name=Jonathan%20Smith&age=18
- * Notice:
- * Merge props with pathname and query from origin
- * pathname can include origin part
- */
-export function urlPropsToHref(props: Partial<UrlProps>) {
-  let {origin = '', href, url, pathname, pathnameParams, query, hash} = props;
+
+export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps {
+  let {origin, href, url, pathname, pathnameParams, query, hash} = props;
   if (href === undefined && url !== undefined) {
     if (originReg.test(url)) {
-      /** url as href */
-      href = url;
+      /** url as href or origin */
+      if (origin === undefined) {
+        origin = url;
+      }
     } else {
-      if (pathname === undefined && query == undefined) {
-        /** url as pathname + query + bash */
+      /** url as pathname + query + bash */
+      if (origin) {
+        origin = concatOriginWithPathname(origin, url);
+      } else {
         const originProps = urlInstanceToProps(new URL(concatOriginWithPathname(defaultOrigin, url)));
         if (!pathname) {
           pathname = originProps.pathname;
@@ -196,33 +179,49 @@ export function urlPropsToHref(props: Partial<UrlProps>) {
       }
     }
   }
-  if (pathnameParams === undefined && query === undefined) {
-    if (href) {
-      return href;
-    }
-  }
   /** should parse href/origin when props have pathnameParams or query */
-  const asModel = href ?? origin;
-  if (originReg.test(asModel)) {
-    const originProps = urlInstanceToProps(new URL(asModel));
+  const asUrlModel = href ?? origin;
+  if (originReg.test(asUrlModel)) {
+    const originProps = urlInstanceToProps(new URL(asUrlModel));
     /** Merge props with pathname and query from origin */
-    if (originProps.pathname !== '/') {
+    if (!pathname) {
+      pathname = originProps.pathname;
+    } else {
       pathname = concatPath(originProps.pathname, pathname);
     }
-    if (originProps.query && query) {
+    if (!query) {
+      query = originProps.query;
+    } else {
       query = customDeepMerge({mergeArraySolution: 'concat'})(
         convertQueryValueToArray(originProps.query),
         convertQueryValueToArray(query)
       );
     }
+    if (!hash && originProps.hash) {
+      hash = originProps.hash;
+    }
     origin = originProps.origin;
   }
+  return {
+    origin,
+    pathname,
+    pathnameParams,
+    query,
+    hash,
+  };
+}
+/**
+ * Convert UrlProps to href(if origin exist on props) or full pathname: /query?name=Jonathan%20Smith&age=18
+ */
+export function urlPropsToHref(props: Partial<NormalizedUrlProps>) {
+  let {origin = '', pathname, pathnameParams, query, hash} = normalizeUrlProps(props);
   if (pathnameParams) {
     pathname = applyPathnameParams(pathname, pathnameParams);
   }
-  href = `${concatOriginWithPathname(origin ?? defaultOrigin, pathname)}${encodeQueryString(query, false)}${
-    hash ?? ''
-  }`;
+  const href = `${concatOriginWithPathname(origin ?? defaultOrigin, pathname)}${encodeQueryString(
+    query,
+    false
+  )}${hash ?? ''}`;
   return href;
 }
 
@@ -249,9 +248,9 @@ export function toUrlInstance(url: string | URL | UrlProps) {
   return urlPropsToInstance(url as UrlProps);
 }
 
-export function urlInstanceToProps(url: URL) {
+export function urlInstanceToProps(url: URL): NormalizedUrlProps {
   const {href, origin, pathname, hash, searchParams} = url;
-  const result: UrlProps = {href, origin, pathname, hash};
+  const result: NormalizedUrlProps = {origin, pathname, hash};
   if ([...searchParams.keys()].length > 0) {
     const query = [...searchParams.entries()].reduce<UrlProps['query']>((sum, [key, value]) => {
       if (Object.prototype.hasOwnProperty.call(sum, key)) {
