@@ -11,11 +11,11 @@ export const PORT: {
   };
 } = {
   /** Start: for net feature explore */
-  tmpStart: {
+  exploreStart: {
     port: 3000,
     description: 'start port for tmp usage',
   },
-  tmpMemcached: {
+  exploreMemcached: {
     port: 3099,
     description: 'tmp port for memcached',
   },
