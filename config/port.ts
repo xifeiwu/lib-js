@@ -29,6 +29,10 @@ export const PORT: {
     port: 3160,
     description: 'For a http server with basic logic, such as test api',
   },
+  fullFeatureHttpServer: {
+    port: 3180,
+    description: 'A http server based on Koa and include all middlewares on module net',
+  },
   /** End: for stable service used by myself */
 
   /** Start: for stable third-party service */
