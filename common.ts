@@ -8,4 +8,5 @@ export * from './cookie';
 export * from './axios-wrapper';
 export * from './types';
 export * from './lib/humanize';
+export * from './lib/pickle';
 export * from './config';
