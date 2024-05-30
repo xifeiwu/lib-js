@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import {UnpicklingTypeOfSet} from '../../parser';
+import { UnpicklingTypeOfSet } from "../types";
 
 export interface ISetProvider {
   create(): any;

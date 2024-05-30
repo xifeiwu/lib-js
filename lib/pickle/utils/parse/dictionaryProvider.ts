@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import {UnpicklingTypeOfDictionary} from '../../parser';
+
+import { UnpicklingTypeOfDictionary } from "../types";
 
 export interface IDictionaryProvider {
   create(): any;
