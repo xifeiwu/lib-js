@@ -641,3 +641,26 @@ export function uuid(targetLength = 32) {
       .join('') + timeSuffix
   );
 }
+
+export type FilterItem = RegExp | string | ((value: any) => boolean);
+export function matchFilter(filter: FilterItem, value: string | number) {
+  let matched = false;
+  if (isString(filter)) {
+    matched = filter === value;
+  } else if (isRegExp(filter)) {
+    matched = (filter as RegExp).test(value + '');
+  } else if (isFunction(filter)) {
+    matched = (filter as (value: any) => boolean)(value);
+  }
+  return matched;
+}
+export function matchFilters(filters: Array<FilterItem>, value: string | number) {
+  let matched = false;
+  for (const filter of filters) {
+    matched = matchFilter(filter, value);
+    if (matched) {
+      return true;
+    }
+  }
+  return false;
+}
