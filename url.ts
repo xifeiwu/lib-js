@@ -214,14 +214,11 @@ export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps 
  * Convert UrlProps to href(if origin exist on props) or full pathname: /query?name=Jonathan%20Smith&age=18
  */
 export function urlPropsToHref(props: Partial<NormalizedUrlProps>) {
-  let {origin = '', pathname, pathnameParams, query, hash} = normalizeUrlProps(props);
+  let {origin = '', pathname = '/', pathnameParams, query, hash} = normalizeUrlProps(props);
   if (pathnameParams) {
     pathname = applyPathnameParams(pathname, pathnameParams);
   }
-  const href = `${concatOriginWithPathname(origin ?? defaultOrigin, pathname)}${encodeQueryString(
-    query,
-    false
-  )}${hash ?? ''}`;
+  const href = `${concatOriginWithPathname(origin, pathname)}${encodeQueryString(query, false)}${hash ?? ''}`;
   return href;
 }
 
@@ -232,7 +229,7 @@ export function urlPropsToInstance(props: Partial<UrlProps>) {
     };
   }
   const href = urlPropsToHref(props);
-  return new URL(href);
+  return new URL(href, props.origin ?? defaultOrigin);
 }
 
 export function toUrlInstance(url: string | URL | UrlProps) {
