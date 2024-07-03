@@ -1,6 +1,20 @@
 /** Just for internal use, this map is not the same as commonly used base64 map */
 export const base64Map = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+_';
 
+export function getBase64CharByIndex(index: number) {
+  return base64Map[index % base64Map.length];
+}
+
+export function getBase64String(size: number) {
+  let i = 0;
+  const chars: string[] = [];
+  while (i < size) {
+    chars.push(getBase64CharByIndex(Math.floor(Math.random() * base64Map.length)));
+    i++;
+  }
+  return chars.join('');
+}
+
 /** 3位16进制转为2位数64进制， */
 export function from16To64(str: string) {
   if (str.length % 3 !== 0) {
