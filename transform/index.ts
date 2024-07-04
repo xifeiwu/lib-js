@@ -5,7 +5,7 @@ export function getBase64CharByIndex(index: number) {
   return base64Map[index % base64Map.length];
 }
 
-export function getBase64String(size: number) {
+export function getRandomBase64String(size: number) {
   let i = 0;
   const chars: string[] = [];
   while (i < size) {
@@ -13,6 +13,14 @@ export function getBase64String(size: number) {
     i++;
   }
   return chars.join('');
+}
+
+export function getSequentialBase64String(size: number) {
+  let result = base64Map;
+  while (result.length < size) {
+    result += base64Map;
+  }
+  return result.substring(0, size);
 }
 
 /** 3位16进制转为2位数64进制， */
