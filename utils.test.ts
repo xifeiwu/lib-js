@@ -23,43 +23,46 @@ async function runCase(options: {desc?: string; func: () => void}) {
   console.log(`run test case: ${desc}`);
   await func();
 }
-export function testDeepMerge() {
-  runCase({
-    desc: `get cusotmized deepMerge with config mergeArraySolution = 'concat'`,
-    func() {
-      const deepMerge = customDeepMerge({
-        mergeArraySolution: 'concat',
-      });
-      const testData: Array<{params: any[]; expected}> = [
+
+export function testDeepMergeWithConcatArray() {
+  const cases: {
+    description?: string;
+    params: any[];
+    expected: any;
+  }[] = [
+    {
+      description: `get cusotmized deepMerge with config mergeArraySolution = 'concat'`,
+      params: [
         {
-          params: [
-            {
-              path: '/user/:id/:props',
-              query: {
-                suffix: [2],
-              },
-            },
-            {
-              path: '/user/:id',
-              query: {
-                suffix: [1, true],
-              },
-            },
-          ],
-          expected: {
-            path: '/user/:id',
-            query: {
-              suffix: [2, 1, true],
-            },
+          path: '/user/:id/:props',
+          query: {
+            suffix: [2],
           },
         },
-      ];
-      for (const it of testData) {
-        const result = deepMerge(...it.params);
-        assert.deepEqual(it.expected, result);
-      }
+        {
+          path: '/user/:id',
+          query: {
+            suffix: [1, true],
+          },
+        },
+      ],
+      expected: {
+        path: '/user/:id',
+        query: {
+          suffix: [2, 1, true],
+        },
+      },
     },
+  ];
+
+  const deepMerge2 = customDeepMerge({
+    mergeArraySolution: 'concat',
   });
+  for (const it of cases) {
+    const {params, expected} = it;
+    const result = deepMerge2(...params);
+    assert.deepEqual(expected, result);
+  }
 }
 
 export function testOverrideObj() {
