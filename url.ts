@@ -184,41 +184,43 @@ export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps 
 
   /** should parse href/origin when props have pathnameParams or query */
   const asModel = href ?? origin ?? pathname;
-  if (originReg.test(asModel)) {
-    const originProps = urlInstanceToProps(new URL(asModel));
-    /** Merge props with pathname and query from origin */
-    if (!pathname) {
-      pathname = originProps.pathname;
+  if (asModel !== undefined) {
+    if (originReg.test(asModel)) {
+      const originProps = urlInstanceToProps(new URL(asModel));
+      /** Merge props with pathname and query from origin */
+      if (!pathname) {
+        pathname = originProps.pathname;
+      } else {
+        pathname = concatPath(originProps.pathname, pathname);
+      }
+      if (!query) {
+        query = originProps.query;
+      } else {
+        query = customDeepMerge({mergeArraySolution: 'concat'})(
+          convertQueryValueToArray(originProps.query),
+          convertQueryValueToArray(query)
+        );
+      }
+      if (!hash && originProps.hash) {
+        hash = originProps.hash;
+      }
+      origin = originProps.origin;
     } else {
-      pathname = concatPath(originProps.pathname, pathname);
-    }
-    if (!query) {
-      query = originProps.query;
-    } else {
-      query = customDeepMerge({mergeArraySolution: 'concat'})(
-        convertQueryValueToArray(originProps.query),
-        convertQueryValueToArray(query)
-      );
-    }
-    if (!hash && originProps.hash) {
-      hash = originProps.hash;
-    }
-    origin = originProps.origin;
-  } else {
-    const originProps = urlInstanceToProps(new URL(asModel, defaultOrigin));
-    if (!pathname) {
-      pathname = originProps.pathname;
-    }
-    if (!query) {
-      query = originProps.query;
-    } else {
-      query = customDeepMerge({mergeArraySolution: 'concat'})(
-        convertQueryValueToArray(originProps.query),
-        convertQueryValueToArray(query)
-      );
-    }
-    if (!hash && originProps.hash) {
-      hash = originProps.hash;
+      const originProps = urlInstanceToProps(new URL(asModel, defaultOrigin));
+      if (!pathname) {
+        pathname = originProps.pathname;
+      }
+      if (!query) {
+        query = originProps.query;
+      } else {
+        query = customDeepMerge({mergeArraySolution: 'concat'})(
+          convertQueryValueToArray(originProps.query),
+          convertQueryValueToArray(query)
+        );
+      }
+      if (!hash && originProps.hash) {
+        hash = originProps.hash;
+      }
     }
   }
   return {
@@ -269,7 +271,7 @@ export function toUrlInstance(url: string | URL | UrlProps) {
   // if (!originReg.test(url as string)) {
   // url = concatOriginWithPathname(defaultOrigin, url as string);
   // }
-  return new URL(url as string);
+  return new URL(url as string, defaultOrigin);
 }
 
 /**
