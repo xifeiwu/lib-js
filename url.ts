@@ -85,7 +85,12 @@ export function concatPath(...pathList: string[]) {
 
 export function concatOriginWithPathname(origin: string, pathname: string) {
   if (!isString(origin)) {
-    origin = '';
+    if (originReg.test(pathname)) {
+      origin = pathname;
+      pathname = '';
+    } else {
+      origin = '';
+    }
   }
   if (!isString(pathname)) {
     pathname = '';
