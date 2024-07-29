@@ -642,11 +642,13 @@ export function uuid(targetLength = 32) {
   );
 }
 
-export type FilterItem = RegExp | string | ((value: any) => boolean);
-export function matchFilter(filter: FilterItem, value: string | number) {
+export type FilterItem = string | number | object | RegExp | ((value: any) => boolean);
+export function matchFilter(filter: FilterItem, value: string | number | object) {
   let matched = false;
-  if (isString(filter)) {
+  if (isString(filter) || isNumber(filter)) {
     matched = filter === value;
+  } else if (isPlainObject(value)) {
+    matched = deepEqual(filter, value);
   } else if (isRegExp(filter)) {
     matched = (filter as RegExp).test(value + '');
   } else if (isFunction(filter)) {
