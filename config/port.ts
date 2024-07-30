@@ -3,6 +3,8 @@
  * [3000, 3100): for net feature explore
  * [3100, 3200): for stable self service
  * [3200, 3300): for stable third-party service
+ * [3400, 3500): for net feature explore, when [3000, 3100) are occupied by other service
+ *
  */
 export const PORT: {
   [key: string]: {
@@ -12,12 +14,16 @@ export const PORT: {
 } = {
   /** Start: for net feature explore */
   exploreStart: {
-    port: 3000,
+    port: 3050,
     description: 'start port for tmp usage',
   },
   exploreMemcached: {
     port: 3099,
     description: 'tmp port for memcached',
+  },
+  start3400: {
+    port: 3050,
+    description: 'start port for tmp usage',
   },
   /** End: for net feature explore */
   /** Start: for stable self service */
