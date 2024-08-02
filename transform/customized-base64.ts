@@ -15,6 +15,22 @@ export function getRandomBase64String(size: number) {
   return chars.join('');
 }
 
+export function getBufferListByBase64Code(config: {bufSize: number; listSize: number}): Uint8Array[] {
+  const codeOfBase64 = base64Map.split('').map(char => {
+    return char.charCodeAt(0);
+  });
+  const {bufSize, listSize} = config;
+  const results: Uint8Array[] = [];
+  let cnt = 0;
+  while (cnt < listSize) {
+    const uint8 = new Uint8Array(bufSize);
+    uint8.fill(codeOfBase64[cnt % codeOfBase64.length]);
+    results.push(uint8);
+    cnt++;
+  }
+  return results;
+}
+
 export function getSequentialBase64String(size: number) {
   let result = base64Map;
   while (result.length < size) {
