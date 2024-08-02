@@ -45,7 +45,7 @@ export function date(format, timestamp?: Date | number) {
       : new Date(timestamp * 1000); // UNIX timestamp (auto-convert to int)
 
   const formatChr = /\\?([a-z])/gi;
-  const formatChrCb = function(t, s) {
+  const formatChrCb = (t, s) => {
     return f[t] ? f[t]() : s;
   };
 
@@ -398,14 +398,14 @@ export function relativeTime(timestamp) {
  * 2 becomes 2nd
  * 3 becomes 3rd etc
  */
-export const ordinal = function(number) {
-  number = parseInt(number, 10);
-  number = isNaN(number) ? 0 : number;
-  const sign = number < 0 ? '-' : '';
-  number = Math.abs(number);
-  const tens = number % 100;
+export const ordinal = value => {
+  value = parseInt(value, 10);
+  value = isNaN(value) ? 0 : value;
+  const sign = value < 0 ? '-' : '';
+  value = Math.abs(value);
+  const tens = value % 100;
 
-  return sign + number + (tens > 4 && tens < 21 ? 'th' : {1: 'st', 2: 'nd', 3: 'rd'}[number % 10] || 'th');
+  return sign + value + (tens > 4 && tens < 21 ? 'th' : {1: 'st', 2: 'nd', 3: 'rd'}[value % 10] || 'th');
 };
 
 /**
@@ -414,13 +414,13 @@ export const ordinal = function(number) {
  * For example:
  * If value is 123456789, the output would be 117.7 MB.
  */
-export const filesize = function(filesize, options?: Omit<IntWordOption, 'units'>) {
+export const filesize = (filesize, options?: Omit<IntWordOption, 'units'>) => {
   const defaultOptions: IntWordOption = {
     kilo: 1024,
     decimals: 2,
     decPoint: '.',
     thousandsSep: ',',
-    suffixSep: ' ',
+    suffixSep: '',
   };
   const mergedOptions = Object.assign(defaultOptions, options ? options : {});
   const {kilo, decPoint, thousandsSep, suffixSep} = mergedOptions;
@@ -429,11 +429,12 @@ export const filesize = function(filesize, options?: Omit<IntWordOption, 'units'
   if (filesize <= 0) {
     return '0 bytes';
   }
-  if (filesize < kilo && decimals === undefined) {
-    decimals = 0;
-  }
+  // if (filesize < kilo && decimals === undefined) {
+  //   decimals = 0;
+  // }
   return intWord(filesize, {
-    units: ['bytes', 'KB', 'MB', 'GB', 'TB', 'PB'],
+    // units: ['bytes', 'KB', 'MB', 'GB', 'TB', 'PB'],
+    units: ['B', 'KB', 'MB', 'GB', 'TB', 'PB'],
     kilo,
     decimals,
     decPoint,
@@ -453,7 +454,7 @@ interface IntWordOption extends NumberFormatOption {
  * For example:
  * If value is 123456789, the output would be 117.7 M.
  */
-export const intWord = function(number, options?: IntWordOption) {
+export const intWord = (value: number, options?: IntWordOption) => {
   const {units, kilo, decimals, decPoint, thousandsSep, suffixSep} = Object.assign(
     {
       units: ['', 'K', 'M', 'B', 'T'],
@@ -467,12 +468,12 @@ export const intWord = function(number, options?: IntWordOption) {
   );
   let unit = units.length - 1;
   for (let i = 0; i < units.length; i++) {
-    if (number < Math.pow(kilo, i + 1)) {
+    if (value < Math.pow(kilo, i + 1)) {
       unit = i;
       break;
     }
   }
-  const humanized = number / Math.pow(kilo, unit);
+  const humanized = value / Math.pow(kilo, unit);
   const suffix = units[unit] ? suffixSep + units[unit] : '';
   return numberFormat(humanized, {decimals, decPoint, thousandsSep}) + suffix;
 };
@@ -486,14 +487,17 @@ interface NumberFormatOption {
  * format number by adding thousands separaters and significant digits while rounding
  */
 export function numberFormat(value: number, options?: NumberFormatOption) {
-  const {decimals, decPoint, thousandsSep} = Object.assign(
-    {
-      decimals: 2,
-      decPoint: '.',
-      thousandsSep: ',',
-    },
-    options ? options : {}
-  );
+  options = {
+    decimals: 2,
+    decPoint: '.',
+    thousandsSep: ',',
+    ...(options ?? {}),
+  };
+  const {thousandsSep = ',', decPoint = '.'} = options;
+  let decimals = options.decimals;
+  if (Number.isInteger(value)) {
+    decimals = 0;
+  }
 
   const sign = value < 0 ? '-' : '';
   value = Math.abs(+value || 0);
@@ -520,7 +524,7 @@ export function numberFormat(value: number, options?: NumberFormatOption) {
  * For example:
  * If value is Joel\nis a\n\nslug, the output will be <p>Joel<br />is a</p><p>slug</p>
  */
-export const linebreaks = function(str) {
+export const linebreaks = str => {
   // remove beginning and ending newlines
   str = str.replace(/^([\n|\r]*)/, '');
   str = str.replace(/([\n|\r]*)$/, '');
@@ -539,7 +543,7 @@ export const linebreaks = function(str) {
 /**
  * Converts all newlines in a piece of plain text to HTML line breaks (<br />).
  */
-export const nl2br = function(str) {
+export const nl2br = str => {
   return str.replace(/(\r\n|\n|\r)/g, '<br />');
 };
 
@@ -547,21 +551,21 @@ export const nl2br = function(str) {
  * Truncates a string if it is longer than the specified number of characters.
  * Truncated strings will end with a translatable ellipsis sequence ('…').
  */
-export const truncatechars = function(string, length) {
-  if (string.length <= length) {
-    return string;
+export const truncatechars = (str: string, length) => {
+  if (str.length <= length) {
+    return str;
   }
-  return string.substr(0, length) + '…';
+  return str.substr(0, length) + '…';
 };
 
 /**
  * Truncates a string after a certain number of words.
  * Newlines within the string will be removed.
  */
-export const truncatewords = function(string, numWords) {
-  const words = string.split(' ');
+export const truncatewords = (str: string, numWords) => {
+  const words = str.split(' ');
   if (words.length < numWords) {
-    return string;
+    return str;
   }
   return words.slice(0, numWords).join(' ') + '…';
 };
