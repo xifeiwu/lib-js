@@ -7,6 +7,7 @@ const REG: {
   domain: /^(?=^.{3,255}$)[a-zA-Z0-9][-a-zA-Z0-9]{0,62}(\.[a-zA-Z0-9][-a-zA-Z0-9]{0,62})+$/,
   phone: /^1[3|4|5|6|7|8|9]\d{9}$/,
   number: /^[0-9]+$/,
+  base64url: /^[A-Za-z0-9_-]+$/,
 };
 
 export function getRegOf(key: string): RegExp {
