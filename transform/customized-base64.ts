@@ -30,6 +30,18 @@ export function getBufferListByBase64Code(config: {bufSize: number; listSize: nu
   }
   return results;
 }
+export function getBufferByBase64Code(size: number) {
+  const codeOfBase64 = base64Map.split('').map(char => {
+    return char.charCodeAt(0);
+  });
+  const uint8 = new Uint8Array(size);
+  let cnt = 0;
+  while (cnt < size) {
+    uint8[cnt] = codeOfBase64[cnt % codeOfBase64.length];
+    cnt++;
+  }
+  return uint8;
+}
 
 export function getSequentialBase64String(size: number) {
   let result = base64Map;
