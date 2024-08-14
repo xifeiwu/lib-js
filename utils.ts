@@ -91,12 +91,18 @@ export function isArrayBuffer(val: any) {
   return Object.prototype.toString.call(val) === '[object ArrayBuffer]';
 }
 
+/**
+ * @deprecated replaced by toNumber
+ * @param value
+ * @param strict
+ * @returns
+ */
 export function toInt(value: any, strict = false): number | undefined {
   if (isNumber(value)) {
     return value;
   }
   if (isString(value)) {
-    const result = parseInt(value);
+    const result = parseInt(value as string);
     if (isNumber(result)) {
       return result;
     }
@@ -105,6 +111,21 @@ export function toInt(value: any, strict = false): number | undefined {
     throw new Error(`Error, Not Number Format: ${value}`);
   }
   return undefined;
+}
+export function toNumber(value: any, strict = false): number | undefined {
+  return toInt(value, strict);
+}
+
+/**
+ * Convert from (float, string) to Integer
+ * @param value
+ * @param solution
+ * @returns
+ */
+export function toInteger(value: any, solution?: 'floor' | 'ceil' | 'round') {
+  solution = solution ?? 'floor';
+  const num = toNumber(value);
+  return Math[solution](num);
 }
 
 export function toString(value: any) {

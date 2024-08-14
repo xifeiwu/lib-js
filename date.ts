@@ -1,3 +1,4 @@
+import {getPlatformInfo} from './runtime';
 import {isString, isNumber} from './utils';
 
 /**
@@ -6,9 +7,12 @@ import {isString, isNumber} from './utils';
  * yyyy-MM-ddThh:mm:ss.SSS
  */
 export function parseDateString(val: string): Date {
-  const valFixed = val.replace(/[-T]/g, m => (m === '-' ? '/' : ' ')).replace(/\.\d+/, '');
+  if (getPlatformInfo().safari === true) {
+    /** It is just for compatible of safari, will lose ms precision after this convert. */
+    val = val.replace(/[-T]/g, m => (m === '-' ? '/' : ' ')).replace(/\.\d+/, '');
+  }
   // console.log('date', val, valFixed);
-  return new Date(valFixed);
+  return new Date(val);
 }
 export function toDate(date: string | number | Date): Date {
   if (isString(date)) {
@@ -18,7 +22,6 @@ export function toDate(date: string | number | Date): Date {
   } else {
     date = new Date(date);
   }
-
   return date;
 }
 /**
