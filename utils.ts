@@ -687,3 +687,43 @@ export function matchFilters(filters: Array<FilterItem>, value: string | number)
   }
   return false;
 }
+
+export function set<T extends object, P1 extends keyof T>(obj: T, params: [P1], value: any): T;
+export function set<T extends object, P1 extends keyof T, P2 extends keyof T[P1]>(
+  obj: T,
+  params: [P1, P2],
+  value: any
+): T;
+export function set<T extends object, P1 extends keyof T, P2 extends keyof T[P1], P3 extends keyof T[P1][P2]>(
+  obj: T,
+  params: [P1, P2, P3],
+  value: any
+): T;
+
+export function set<
+  T extends object,
+  P1 extends keyof T,
+  P2 extends keyof T[P1],
+  P3 extends keyof T[P1][P2],
+  P4 extends keyof T[P1][P2][P3]
+>(obj: T, params: [P1, P2, P3, P4], value: any): T;
+
+export function set<T extends object>(obj: T, params: Array<string | number>, value: any) {
+  let current = obj;
+  const paramsLength = params.length - 1;
+  for (let i = 0; i < paramsLength; i++) {
+    const key = params[i];
+    if (current[key] === undefined) {
+      current[key] = {};
+      if (i + 1 < paramsLength) {
+        const nextKey = params[i + 1];
+        if (isNumber(nextKey)) {
+          current[key] = [];
+        }
+      }
+    }
+    current = current[key];
+  }
+  current[params[paramsLength]] = value;
+  return obj;
+}
