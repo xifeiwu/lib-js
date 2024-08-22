@@ -699,7 +699,6 @@ export function set<T extends object, P1 extends keyof T, P2 extends keyof T[P1]
   params: [P1, P2, P3],
   value: any
 ): T;
-
 export function set<
   T extends object,
   P1 extends keyof T,
@@ -707,7 +706,6 @@ export function set<
   P3 extends keyof T[P1][P2],
   P4 extends keyof T[P1][P2][P3]
 >(obj: T, params: [P1, P2, P3, P4], value: any): T;
-
 export function set<T extends object>(obj: T, params: Array<string | number>, value: any) {
   let current = obj;
   const paramsLength = params.length - 1;
@@ -726,4 +724,42 @@ export function set<T extends object>(obj: T, params: Array<string | number>, va
   }
   current[params[paramsLength]] = value;
   return obj;
+}
+
+export function get<T extends object, P1 extends keyof T>(obj: T, params: [P1], defaultValue: any): any;
+export function get<T extends object, P1 extends keyof T, P2 extends keyof T[P1]>(
+  obj: T,
+  params: [P1, P2],
+  defaultValue: any
+): any;
+export function get<T extends object, P1 extends keyof T, P2 extends keyof T[P1], P3 extends keyof T[P1][P2]>(
+  obj: T,
+  params: [P1, P2, P3],
+  defaultValue: any
+): any;
+export function get<
+  T extends object,
+  P1 extends keyof T,
+  P2 extends keyof T[P1],
+  P3 extends keyof T[P1][P2],
+  P4 extends keyof T[P1][P2][P3]
+>(obj: T, params: [P1, P2, P3, P4], defaultValue: any): any;
+export function get<T extends object>(obj: T, params: Array<string | number>, defaultValue: any): any;
+export function get<T extends object>(obj: T, params: Array<string | number>, defaultValue: any) {
+  let index = 0;
+  let current = obj;
+  const paramsLength = params.length;
+  while (index < paramsLength) {
+    const key = params[index];
+    if (current === undefined) {
+      break;
+    }
+    if (current[key] === undefined) {
+      current = undefined;
+      break;
+    }
+    current = current[key];
+    index++;
+  }
+  return current !== undefined ? current : defaultValue;
 }
