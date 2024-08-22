@@ -92,12 +92,11 @@ export function isArrayBuffer(val: any) {
 }
 
 /**
- * @deprecated replaced by toNumber
  * @param value
  * @param strict
  * @returns
  */
-export function toInt(value: any, strict = false): number | undefined {
+export function toNumber(value: any, strict = false): number | undefined {
   if (isNumber(value)) {
     return value;
   }
@@ -111,9 +110,6 @@ export function toInt(value: any, strict = false): number | undefined {
     throw new Error(`Error, Not Number Format: ${value}`);
   }
   return undefined;
-}
-export function toNumber(value: any, strict = false): number | undefined {
-  return toInt(value, strict);
 }
 
 /**
