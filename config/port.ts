@@ -31,17 +31,17 @@ export const PORT: {
   //   port: 3130,
   //   description: 'Http protocol Explorer',
   // },
-  basicHttpServer: {
+  fullFeatureTcpServer: {
     port: 3160,
-    description: 'For a http server with basic logic, such as test api',
+    description: 'A http server based on Koa and include all middlewares on module net',
   },
   fullFeatureHttpServer: {
     port: 3180,
     description: 'A http server based on Koa and include all middlewares on module net',
   },
-  fullFeatureTcpServer: {
+  basicHttpServer: {
     port: 3181,
-    description: 'A http server based on Koa and include all middlewares on module net',
+    description: 'For a http server with basic logic, such as test api',
   },
   /** End: for stable service used by myself */
 
