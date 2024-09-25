@@ -1,4 +1,4 @@
-import {base64Map} from './transform';
+import {base64Map, getRandomBase64String} from './transform';
 
 export function isNumber(val: any) {
   return typeof val === 'number' && !isNaN(parseFloat(val + '')) && isFinite(val);
@@ -644,19 +644,20 @@ export function getRandomInt(max: number) {
   return Math.floor(Math.random() * max);
 }
 export function uuid(targetLength = 32) {
+  return getRandomBase64String(targetLength);
   /** use timestamp ad part content to avoid duplicate id */
-  const timeStr = Date.now().toString(16);
-  const minRandomLength = 10;
-  const needAppendTime = timeStr.length + minRandomLength < targetLength;
-  const randomLength = needAppendTime ? targetLength - timeStr.length : targetLength;
-  const timeSuffix = needAppendTime ? timeStr : '';
-  return (
-    Array(randomLength)
-      .fill(0)
-      .map(it => getRandomInt(base64Map.length))
-      .map(index => base64Map[index])
-      .join('') + timeSuffix
-  );
+  // const timeStr = Date.now().toString(16);
+  // const minRandomLength = 10;
+  // const needAppendTime = timeStr.length + minRandomLength < targetLength;
+  // const randomLength = needAppendTime ? targetLength - timeStr.length : targetLength;
+  // const timeSuffix = needAppendTime ? timeStr : '';
+  // return (
+  //   Array(randomLength)
+  //     .fill(0)
+  //     .map(it => getRandomInt(base64Map.length))
+  //     .map(index => base64Map[index])
+  //     .join('') + timeSuffix
+  // );
 }
 
 export type FilterItem = string | number | object | RegExp | ((value: any) => boolean);
