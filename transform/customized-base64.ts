@@ -1,22 +1,55 @@
+import {stringToNumberArray} from './utils';
+
 /** Just for internal use, this map is not the same as commonly used base64 map */
-export const base64Map = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+_';
+export const base64Chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+_';
+export const base64url = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 export function getBase64CharByIndex(index: number) {
-  return base64Map[index % base64Map.length];
+  return base64Chars[index % base64Chars.length];
 }
 
 export function getRandomBase64String(size: number) {
   let i = 0;
   const chars: string[] = [];
   while (i < size) {
-    chars.push(getBase64CharByIndex(Math.floor(Math.random() * base64Map.length)));
+    chars.push(getBase64CharByIndex(Math.floor(Math.random() * base64Chars.length)));
     i++;
   }
   return chars.join('');
 }
 
+export function getSequentialBase64String(size: number) {
+  let result = base64Chars;
+  while (result.length < size) {
+    result += base64Chars;
+  }
+  return result.substring(0, size);
+}
+
+export function getSequentialBase64Array(size: number) {
+  return stringToNumberArray(getSequentialBase64String(size));
+}
+
+/**
+ * @deprecated by getSequentialBase64Array
+ * @param size
+ * @returns
+ */
+export function getBufferByBase64Code(size: number) {
+  const codeOfBase64 = base64Chars.split('').map(char => {
+    return char.charCodeAt(0);
+  });
+  const uint8 = new Uint8Array(size);
+  let cnt = 0;
+  while (cnt < size) {
+    uint8[cnt] = codeOfBase64[cnt % codeOfBase64.length];
+    cnt++;
+  }
+  return uint8;
+}
+
 export function getBufferListByBase64Code(config: {bufSize: number; listSize: number}): Uint8Array[] {
-  const codeOfBase64 = base64Map.split('').map(char => {
+  const codeOfBase64 = base64Chars.split('').map(char => {
     return char.charCodeAt(0);
   });
   const {bufSize, listSize} = config;
@@ -29,26 +62,6 @@ export function getBufferListByBase64Code(config: {bufSize: number; listSize: nu
     cnt++;
   }
   return results;
-}
-export function getBufferByBase64Code(size: number) {
-  const codeOfBase64 = base64Map.split('').map(char => {
-    return char.charCodeAt(0);
-  });
-  const uint8 = new Uint8Array(size);
-  let cnt = 0;
-  while (cnt < size) {
-    uint8[cnt] = codeOfBase64[cnt % codeOfBase64.length];
-    cnt++;
-  }
-  return uint8;
-}
-
-export function getSequentialBase64String(size: number) {
-  let result = base64Map;
-  while (result.length < size) {
-    result += base64Map;
-  }
-  return result.substring(0, size);
 }
 
 /**
@@ -67,7 +80,7 @@ export function from16To64(str: string) {
     const value = parseInt(subStr, 16);
     const first = value % 64;
     const second = Math.floor(value / 64);
-    res = base64Map[second] + base64Map[first] + res;
+    res = base64Chars[second] + base64Chars[first] + res;
     end = end - 3;
   }
   return res;
@@ -84,8 +97,8 @@ export function from64To16(str: string) {
   while (end > 0) {
     const start = end > 2 ? end - 2 : 0;
     const subStr = str.slice(start, end);
-    const second = base64Map.indexOf(subStr[0]);
-    const first = base64Map.indexOf(subStr[1]);
+    const second = base64Chars.indexOf(subStr[0]);
+    const first = base64Chars.indexOf(subStr[1]);
     if (second + first <= -2) {
       throw new Error(`${subStr} is not a base64 string`);
     }

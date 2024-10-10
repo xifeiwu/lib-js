@@ -1,4 +1,4 @@
-import {base64Map, getRandomBase64String} from './transform';
+import {getRandomBase64String} from './transform';
 
 export function isNumber(val: any) {
   return typeof val === 'number' && !isNaN(parseFloat(val + '')) && isFinite(val);
