@@ -1,5 +1,5 @@
+import { NameResolver } from '../types';
 import {createPObject} from './PObject';
-import {NameResolver} from '../../parser';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export class NameRegistry implements NameResolver {

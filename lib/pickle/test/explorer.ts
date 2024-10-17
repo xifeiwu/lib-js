@@ -1,5 +1,5 @@
 import assert from 'assert';
-import {parse, dumps} from '../index';
+import {pickleParse, pickleDumps} from '../index';
 
 // const str = "(dp1\nI199\nS'first section'\np2\ns.";
 
@@ -36,16 +36,16 @@ export function testDumpAndLoad() {
     ok: false,
   };
   // console.log(JSON.stringify(d));
-  const serialized = dumps(obj);
+  const serialized = pickleDumps(obj);
   console.log(serialized);
-  const parsed = parse(Buffer.from(serialized));
+  const parsed = pickleParse(Buffer.from(serialized));
   console.log(parsed);
   assert.deepEqual(obj, parsed);
 }
 
 export function testLoad() {
   // const s = '(lp1\nI655644\naI01\na.';
-  const res = parse(buf);
+  const res = pickleParse(buf);
   // const res = pickle.loads(buf.toString());
   console.log(res);
 }
