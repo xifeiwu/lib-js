@@ -1,6 +1,9 @@
 import {stringToNumberArray} from './utils';
 
-/** Just for internal use, this map is not the same as commonly used base64 map */
+/**
+ * @deprecated by base64url
+ * Just for internal use, this map is not the same as commonly used base64 map
+ */
 export const base64Chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+_';
 export const base64url = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
