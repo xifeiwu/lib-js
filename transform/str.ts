@@ -1,3 +1,5 @@
+import {isPlainObject} from '../utils';
+
 export default function escapeStringRegexp(str: string) {
   if (typeof str !== 'string') {
     throw new TypeError('Expected a string');
@@ -24,4 +26,47 @@ export function hyphen2camel(str: string) {
   return str.toLowerCase().replace(/-[a-z]/g, (match: string) => {
     return match.slice(1).toUpperCase();
   });
+}
+
+export function convertObjectToCjsExport(info: object) {
+  const lines = Object.entries(info).map(([key, value]) => {
+    const line = `module.exports.${key} = ${
+      isPlainObject(value) || Array.isArray(value) ? JSON.stringify(value) : value
+    }`;
+    return line;
+  });
+  return lines.join('\n');
+}
+
+export function prettyCurlCommand(command: string) {
+  const reg = / *(-[XHd]) +(.*?)(?=(?: *-[XHd]|$))/g;
+  const parts: string[] = [];
+  let position = 0;
+  let execRes;
+  while ((execRes = reg.exec(command)) !== null) {
+    // console.log(execRes);
+    const [matched, option, value] = execRes;
+    const {index} = execRes;
+    if (position < index) {
+      parts.push(command.substring(position, index));
+    }
+    position = index + matched.length;
+    parts.push(option.trim());
+    let finalValue = value.trim();
+    if (option === '-d') {
+      let jsonStr = finalValue;
+      const res = /' *(.*) *'/.exec(jsonStr);
+      if (res) {
+        jsonStr = res[1];
+      }
+      /** As for content-type of application/json, the data is string, so try to parse to JSON for pretty console */
+      try {
+        finalValue = JSON.parse(jsonStr);
+      } catch {
+        /** Ignore */
+      }
+    }
+    parts.push((isObject(finalValue) ? "'" + JSON.stringify(finalValue, null, 2) + "'" : finalValue) + '\n');
+  }
+  console.log(parts.join(' '));
 }
