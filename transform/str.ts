@@ -66,7 +66,7 @@ export function prettyCurlCommand(command: string) {
         /** Ignore */
       }
     }
-    parts.push((isObject(finalValue) ? "'" + JSON.stringify(finalValue, null, 2) + "'" : finalValue) + '\n');
+    parts.push((isPlainObject(finalValue) ? "'" + JSON.stringify(finalValue, null, 2) + "'" : finalValue) + '\n');
   }
   console.log(parts.join(' '));
 }
