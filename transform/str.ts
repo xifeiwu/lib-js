@@ -40,13 +40,14 @@ export function convertObjectToCjsExport(info: object) {
 
 export function prettyCurlCommand(command: string) {
   const reg = / *(-[XHd]) +(.*?)(?=(?: *-[XHd]|$))/g;
-  const parts: string[] = [];
+  const lines: string[] = [];
   let position = 0;
   let execRes;
   while ((execRes = reg.exec(command)) !== null) {
     // console.log(execRes);
     const [matched, option, value] = execRes;
     const {index} = execRes;
+    const parts: string[] = [];
     if (position < index) {
       parts.push(command.substring(position, index));
     }
@@ -66,7 +67,8 @@ export function prettyCurlCommand(command: string) {
         /** Ignore */
       }
     }
-    parts.push((isPlainObject(finalValue) ? "'" + JSON.stringify(finalValue, null, 2) + "'" : finalValue) + '\n');
+    parts.push(`'${isPlainObject(finalValue) ? JSON.stringify(finalValue, null, 2) : finalValue}'`);
+    lines.push(parts.join(' '));
   }
-  console.log(parts.join(' '));
+  return lines.join(' \\\n');
 }
