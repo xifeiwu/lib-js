@@ -10,8 +10,15 @@ export default function escapeStringRegexp(str: string) {
 }
 
 /** to camel case */
-export function toCamelCase(str: string) {
-  return str.replace(/[\s-](\w)/g, function (_m, letter) {
+export function toCamelCase(
+  str: string,
+  options?: {
+    includeFirstLetter?: boolean;
+  }
+) {
+  const {includeFirstLetter} = options ?? {};
+  const reg = includeFirstLetter ? /(?:^|[\s-_])(\w)/g : /[\s-_](\w)/g;
+  return str.replace(reg, function (_m, letter) {
     return letter.toUpperCase();
   });
 }
