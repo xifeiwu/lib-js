@@ -1,6 +1,52 @@
 import {fillAttrs, HTMLParser, empty} from './htmlparser';
 import {AstAttr, AstAttrs, AstElement, AstFilter, AstText, AstType} from './types';
 
+/**
+ * 获取最外层的node结点
+ * 0 whole
+ * 1 tag start
+ * 2 tag name
+ * 3 innerHTML
+ * 4 tag end
+ */
+const regExtractOuterNode =
+  /(<(?<tag>[-A-Za-z0-9_]+)(?:(?:\s+[\w-]+(?:\s*=\s*(?:(?:"[^"]*")|(?:'[^']*')|[^>\s]+))?)*)\s*>)(.*)(<\/\k<tag>>)/;
+/**
+ * 获取html结点
+ * 0 whole
+ * 1 prefix
+ * 2 html
+ * 3 suffix
+ */
+export const regExtractNodeHTML =
+  /(.*?)(<html(?:\s+[\w-]+(?:\s*=\s*(?:(?:"[^"]*")|(?:'[^']*')|[^>\s]+))?)*\s*>.*<\/html>)(.*?)/;
+
+export function htmlBody2Ast(body: string) {
+  const regResult = regExtractNodeHTML.exec(body);
+  if (!regResult) {
+    return;
+  }
+  const [, prefix, html, suffix] = regResult;
+  const ast = html2ast(html) as AstElement;
+  return {
+    prefix,
+    ast,
+    suffix,
+  };
+}
+
+/** 把最外层的节点转成ast，子节点转成文本 */
+export function outterNode2ast(html: string) {
+  const res = regExtractOuterNode.exec(formatHTML(html));
+  if (!res) {
+    return null;
+  }
+  const [, tagStart, , innerHTML, tagEnd] = res;
+  const ast = html2ast(`${tagStart}${tagEnd}`);
+  createTextlement(innerHTML, ast as AstElement);
+  return ast;
+}
+
 export function html2ast(
   templte: string,
   options?: {
@@ -123,26 +169,6 @@ export function ast2html(ast: AstElement | AstText): string {
     }</${tag}>`;
   }
 }
-
-/**
- * 获取最外层的node结点
- * 0 whole
- * 1 tag start
- * 2 tag name
- * 3 innerHTML
- * 4 tag end
- */
-const regExtractOuterNode =
-  /(<(?<tag>[-A-Za-z0-9_]+)(?:(?:\s+[\w-]+(?:\s*=\s*(?:(?:"[^"]*")|(?:'[^']*')|[^>\s]+))?)*)\s*>)(.*)(<\/\k<tag>>)/;
-/**
- * 获取html结点
- * 0 whole
- * 1 prefix
- * 2 html
- * 3 suffix
- */
-export const regExtractNodeHTML =
-  /(.*?)(<html(?:\s+[\w-]+(?:\s*=\s*(?:(?:"[^"]*")|(?:'[^']*')|[^>\s]+))?)*\s*>.*<\/html>)(.*?)/;
 
 function isMatch(ast: AstElement, filter: AstFilter) {
   // const {tag, attrsMap: attrs} = ast;
@@ -292,17 +318,6 @@ export function setAttrs(
 export function formatHTML(str: string) {
   // .replace(/ +/g, ' ').replace(/ +</g, '<');
   return str.trim().replace(/\n/g, ' ');
-}
-/** 把最外层的节点转成ast，子节点转成文本 */
-export function outterNode2ast(html: string) {
-  const res = regExtractOuterNode.exec(formatHTML(html));
-  if (!res) {
-    return null;
-  }
-  const [, tagStart, , innerHTML, tagEnd] = res;
-  const ast = html2ast(`${tagStart}${tagEnd}`);
-  createTextlement(innerHTML, ast as AstElement);
-  return ast;
 }
 
 // export function updateAttrs(ast: AstElement) {
