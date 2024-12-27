@@ -1,5 +1,5 @@
 const util = require('util');
-import {html2ast, ast2html, outterNode2ast, cloneAst, regExtractNodeHTML, findAst} from './html2ast';
+import {html2ast, ast2html, outterNode2ast, cloneAst, regExtractNodeHTML, findAst} from './transfer';
 import {AstElement, AstText} from './types';
 // console.log('html2ast');
 // console.log(html2ast);
