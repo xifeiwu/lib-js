@@ -21,6 +21,11 @@ const regExtractOuterNode =
 export const regExtractNodeHTML =
   /(.*?)(<html(?:\s+[\w-]+(?:\s*=\s*(?:(?:"[^"]*")|(?:'[^']*')|[^>\s]+))?)*\s*>.*<\/html>)(.*?)/;
 
+/**
+ * As html body may contains some prefix tag, liek this
+ * <!DOCTYPE html><html...>...</html>
+ * this function will extract them first and then parse html tag.
+ */
 export function htmlBody2Ast(body: string) {
   const regResult = regExtractNodeHTML.exec(body);
   if (!regResult) {

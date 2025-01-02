@@ -8,4 +8,4 @@
 
 ## Notice
 
-1. As htmlparser.js is an js file, any project use this project as submodule should include `"allowJs": true` in it's tsconfig.json file.
+1. As htmlparser.js is an js file, any project use this project as submodule should include `"allowJs": true` in it's tsconfig.json file. In order to avoid this change on all projects that depends on this project, rename htmlparser.js to htmlparser.ts and add // @ts-nocheck at first line of the file.
