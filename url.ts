@@ -159,15 +159,17 @@ export function getUrlPropsFromConfig<T extends UrlProps>(props: T) {
 }
 
 /**
- * hanle props passed, and return a standard urlProps object
- * For the description of url, it's meaning may be:
- * 1. whole href
- * 2. href without origin: pathname + query + bash
+ * handle props passed, and return a standard urlProps object
  * @param props
  * @returns
  */
 export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps {
   let {origin, href, url, pathname, pathnameParams, query, hash} = props;
+  /**
+   * Treat url as:
+   * 1. stands for whole href if href is undefined, means Uniform Resource Identifier
+   * 2. href without origin: pathname + query + bash, the same as header part of http protocol
+   */
   if (url !== undefined) {
     if (href === undefined) {
       if (origin === undefined) {
@@ -187,11 +189,14 @@ export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps 
     }
   }
 
-  /** should parse href/origin when props have pathnameParams or query */
-  const asModel = href ?? origin ?? pathname;
-  if (asModel !== undefined) {
-    if (originReg.test(asModel)) {
-      const originProps = urlInstanceToProps(new URL(asModel));
+  /**
+   * Parse and get every part of href, priority:
+   * href, origin, pathname
+   */
+  const strToParse = href ?? origin ?? pathname;
+  if (strToParse !== undefined) {
+    if (originReg.test(strToParse)) {
+      const originProps = urlInstanceToProps(new URL(strToParse));
       /** Merge props with pathname and query from origin */
       if (!pathname) {
         pathname = originProps.pathname;
@@ -211,7 +216,7 @@ export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps 
       }
       origin = originProps.origin;
     } else {
-      const originProps = urlInstanceToProps(new URL(asModel, defaultOrigin));
+      const originProps = urlInstanceToProps(new URL(strToParse, defaultOrigin));
       if (!pathname) {
         pathname = originProps.pathname;
       }
