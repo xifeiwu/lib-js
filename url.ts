@@ -1,45 +1,5 @@
-import {customDeepMerge, deepMerge, isObject, isPlainObject, isString} from './utils';
-
-// interface IUrl {
-//   protocol: string; // => "http:"
-//   host: string; // => "example.com:3000"
-//   hostname: string; // => "example.com"
-//   port: string; // => "3000"
-//   pathname: string; // => "/pathname/"
-//   hash: string; // => "#hash"
-//   search: string; // => "?search=test"
-//   query: {
-//     [key: string]: string | string[];
-//   }; // => {search: test}
-//   origin: string; // => "http://example.com:3000"
-// }
-
-/**
- * All independent parts of url in format of JSON.
- * The advantage of this type is each part of url described seperately and easy for handling and compare.
- */
-export interface UrlProps extends Partial<Pick<URL, 'href' | 'pathname' | 'hash'>> {
-  /**
-   * url is totally different from other properties which belongs to URL standard.
-   * It stands for  href or pathname + query + hash in axios.
-   * url will be used first than other properties
-   */
-  url?: string;
-  /** Not use URL['origin'] as it is readonly */
-  origin?: string;
-  query?: {[key: string]: any | Array<any>};
-  /**
-   * variable in path, support the format:
-   * '/v1.0/{groupId}/memeber/{useId}'
-   * or
-   * '/v1.0/:groupId/memeber/:useId'
-   */
-  pathnameParams?: {
-    [key: string]: any;
-  };
-}
-/** show value of each part of href */
-export type NormalizedUrlProps = Omit<UrlProps, 'href' | 'url'>;
+import {UrlProps, NormalizedUrlProps, UrlFormat, DeepEqualConfig, UrlQuery} from './types';
+import {customDeepMerge, deepEqual, isObject, isPlainObject, isString} from './utils';
 
 /**
  * @deprecated by concatPath
@@ -159,7 +119,16 @@ export function getUrlPropsFromConfig<T extends UrlProps>(props: T) {
 }
 
 /**
- * handle props passed, and return a standard urlProps object
+ * All kinds of convert:
+ * normalizeUrlProps: UrlProps -> NormalizedUrlProps
+ * urlPropsToHref: UrlProps -> NormalizedUrlProps -> href
+ * toUrlInstance: UrlProps -> NormalizedUrlProps -> href -> urlInstance
+ * urlInstanceToProps: urlInstance -> NormalizedUrlProps
+ * toNormalizedUrlProps
+ */
+
+/**
+ * Pass url props or any combination, and return a NormalizedUrlProps
  * @param props
  * @returns
  */
@@ -233,24 +202,43 @@ export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps 
       }
     }
   }
+  if (pathnameParams) {
+    pathname = applyPathnameParams(pathname, pathnameParams);
+  }
   return {
     origin,
     pathname,
-    pathnameParams,
     query,
     hash,
   };
 }
 /**
- * Convert UrlProps to href(if origin exist) or pathname + query + bash
+ * Convert UrlProps to href(if origin exist), or pathname + query + bash
  */
-export function urlPropsToHref(props: Partial<NormalizedUrlProps>) {
-  let {origin = '', pathname = '/', pathnameParams, query, hash} = normalizeUrlProps(props);
-  if (pathnameParams) {
-    pathname = applyPathnameParams(pathname, pathnameParams);
-  }
+export function urlPropsToHref(props: Partial<UrlProps>) {
+  let {origin = '', pathname = '/', query, hash} = normalizeUrlProps(props);
   const href = `${concatOriginWithPathname(origin, pathname)}${encodeQueryString(query, false)}${hash ?? ''}`;
   return href;
+}
+
+/**
+ * Convert url props of any combination to URL instance
+ * @param url
+ * @returns
+ */
+export function toUrlInstance(url: UrlFormat) {
+  /** as URL */
+  if (url instanceof URL) {
+    return url;
+  }
+  /** as UrlProps */
+  if (!isString(url)) {
+    url = urlPropsToHref(url as UrlProps);
+  }
+  // if (!originReg.test(url as string)) {
+  // url = concatOriginWithPathname(defaultOrigin, url as string);
+  // }
+  return new URL(url as string, defaultOrigin);
 }
 
 /**
@@ -269,42 +257,83 @@ export function urlPropsToInstance(props: Partial<UrlProps>) {
   return toUrlInstance(props);
 }
 
-export function toUrlInstance(url: string | URL | UrlProps) {
-  /** as URL */
-  if (url instanceof URL) {
-    return url;
+/**
+ * @deprecated by toNormalizedUrlProps
+ * @param source
+ * @returns
+ */
+export function toUrlProps(source: UrlFormat): NormalizedUrlProps {
+  let url: URL;
+  if (isPlainObject(source)) {
+    return normalizeUrlProps(source as UrlProps);
+  } else {
+    let hasOrigin = true;
+    if (isString(source)) {
+      if (!originReg.test(source as string)) {
+        hasOrigin = false;
+      }
+      url = new URL(source, defaultOrigin);
+    } else {
+      url = source as URL;
+    }
+    const result = urlInstanceToProps(url);
+    if (!hasOrigin) {
+      delete result.origin;
+    }
+    return result;
   }
-  /** as UrlProps */
-  if (!isString(url)) {
-    url = urlPropsToHref(url as UrlProps);
-  }
-  // if (!originReg.test(url as string)) {
-  // url = concatOriginWithPathname(defaultOrigin, url as string);
-  // }
-  return new URL(url as string, defaultOrigin);
 }
 
 /**
- * convert URL instance or string to urlProps
+ * Convert URL instance or string to NormalizedUrlProps
  * @param urlOrString
  * @returns
  */
-export function toUrlProps(urlOrString: URL | string): NormalizedUrlProps {
-  let hasOrigin = true;
-  let url: URL;
-  if (isString(urlOrString)) {
-    if (!originReg.test(urlOrString as string)) {
-      hasOrigin = false;
+export function toNormalizedUrlProps(urlOrString: UrlFormat): NormalizedUrlProps {
+  return toUrlProps(urlOrString);
+}
+
+function convertQuery(query: UrlQuery) {
+  const items = Object.entries(query);
+  return items.reduce((sum, item) => {
+    const [key, value] = item;
+    return {
+      ...sum,
+      [key]: Array.isArray(value) ? value.sort() : value,
+    };
+  }, {});
+}
+
+export function isSameUrlTarget(
+  url1: UrlFormat,
+  url2?: UrlFormat,
+  options?: {ignoreOriginCompare?: boolean; queryCompareConfig?: DeepEqualConfig}
+) {
+  if (url2 === undefined) {
+    return false;
+  }
+  const {ignoreOriginCompare, queryCompareConfig} = options ?? {};
+  const url1Props = toNormalizedUrlProps(url1);
+  const url2Props = toNormalizedUrlProps(url2);
+  /** Should compare hash or not? */
+  if (url1Props.pathname !== url2Props.pathname) {
+    return false;
+  }
+  if (ignoreOriginCompare === false && url1Props.origin !== url2Props.origin) {
+    return false;
+  }
+  const query1 = url1Props.query;
+  const query2 = url2Props.query;
+  if ((Number(!!query1) ^ Number(!!query2)) === 1) {
+    return false;
+  }
+  if (query1 && query2) {
+    if (!deepEqual(convertQuery(query1), convertQuery(query2))) {
+      return false;
     }
-    url = new URL(urlOrString, defaultOrigin);
-  } else {
-    url = urlOrString as URL;
   }
-  const result = urlInstanceToProps(url);
-  if (!hasOrigin) {
-    delete result.origin;
-  }
-  return result;
+
+  return true;
 }
 
 export function urlInstanceToProps(url: URL): NormalizedUrlProps {
@@ -314,7 +343,7 @@ export function urlInstanceToProps(url: URL): NormalizedUrlProps {
     const query = [...searchParams.entries()].reduce<UrlProps['query']>((sum, [key, value]) => {
       if (Object.prototype.hasOwnProperty.call(sum, key)) {
         const previousValue = sum[key];
-        sum[key] = [previousValue, value];
+        sum[key] = Array.isArray(previousValue) ? [...previousValue, value] : [previousValue, value];
         return sum;
       } else {
         return {
