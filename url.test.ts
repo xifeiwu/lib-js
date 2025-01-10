@@ -1,5 +1,6 @@
 import assert from 'assert';
-import {UrlProps, applyPathnameParams, getUrlPropsFromConfig, urlPropsToHref} from './url';
+import {applyPathnameParams, getUrlPropsFromConfig, urlPropsToHref} from './url';
+import {UrlProps} from './types';
 
 export function testURL() {
   try {
@@ -67,7 +68,7 @@ export function testURLProps() {
   const query = [...searchParams.entries()].reduce<UrlProps['query']>((sum, [key, value]) => {
     if (Object.prototype.hasOwnProperty.call(sum, key)) {
       const previousValue = sum[key];
-      sum[key] = [previousValue, value];
+      sum[key] = Array.isArray(previousValue) ? [...previousValue, value] : [previousValue, value];
       return sum;
     } else {
       return {

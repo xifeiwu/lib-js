@@ -12,7 +12,8 @@
 //   origin: string; // => "http://example.com:3000"
 // }
 
-export type UrlQuery = {[key: string]: string | Array<string>};
+type SimpleType = string | number | boolean;
+export type UrlQuery = {[key: string]: SimpleType | Array<SimpleType>};
 /**
  * All independent parts of url in format of JSON.
  * The advantage of this type is each part of url described seperately and easy for handling and compare.

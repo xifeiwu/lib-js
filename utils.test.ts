@@ -1,14 +1,7 @@
 import {ok, deepStrictEqual} from 'assert';
 import * as assert from 'assert';
-import {
-  FilterKeyType,
-  deepClone,
-  deepEqual,
-  deepMerge,
-  customDeepMerge,
-  isPlainObject,
-  overrideObj,
-} from './utils';
+import {deepClone, deepEqual, deepMerge, customDeepMerge, isPlainObject, overrideObj} from './utils';
+import {FilterKeyType} from './types';
 
 export function testIsPlainObject() {
   console.log(isPlainObject({}));

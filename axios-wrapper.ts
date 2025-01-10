@@ -1,4 +1,5 @@
-import {UrlProps, getUrlPropsFromConfig, urlPropsToHref} from './url';
+import {UrlProps} from './types';
+import {getUrlPropsFromConfig, urlPropsToHref} from './url';
 
 /**
  * NOTICE: try not use url of AxiosRequestConfig as it is not very clear: whether it is pathname or origin name, or href?

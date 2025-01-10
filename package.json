@@ -4,6 +4,7 @@
   "description": "to locate common logic of fe",
   "main": "index.ts",
   "scripts": {
+    "ts-check": "tsc -p tsconfig.json --noEmit",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
