@@ -175,7 +175,7 @@ export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps 
       if (!query) {
         query = originProps.query;
       } else {
-        query = deepMerge(convertQueryValueToArray(originProps.query), convertQueryValueToArray(query));
+        query = deepMerge(originProps.query, query);
       }
       if (!hash && originProps.hash) {
         hash = originProps.hash;
@@ -189,7 +189,7 @@ export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps 
       if (!query) {
         query = originProps.query;
       } else {
-        query = deepMerge(convertQueryValueToArray(originProps.query), convertQueryValueToArray(query));
+        query = deepMerge(originProps.query, query);
       }
       if (!hash && originProps.hash) {
         hash = originProps.hash;
@@ -287,13 +287,16 @@ export function toNormalizedUrlProps(urlOrString: UrlFormat): NormalizedUrlProps
   return toUrlProps(urlOrString);
 }
 
+/**
+ * The query value parsed is always string
+ */
 function convertQuery(query: UrlQuery) {
   const items = Object.entries(query);
   return items.reduce((sum, item) => {
     const [key, value] = item;
     return {
       ...sum,
-      [key]: Array.isArray(value) ? value.sort() : value,
+      [key]: Array.isArray(value) ? value.map(String).sort() : String(value),
     };
   }, {});
 }
