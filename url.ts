@@ -1,5 +1,5 @@
 import {UrlProps, NormalizedUrlProps, UrlFormat, DeepEqualConfig, UrlQuery} from './types';
-import {customDeepMerge, deepEqual, isObject, isPlainObject, isString} from './utils';
+import {customDeepMerge, deepEqual, isObject, isPlainObject, isString} from './service';
 
 /**
  * @deprecated by concatPath

@@ -1,5 +1,5 @@
 import {getPlatformInfo} from './runtime';
-import {isString, isNumber} from './utils';
+import {isString, isNumber} from './service';
 
 /**
  * yyyy-MM-dd

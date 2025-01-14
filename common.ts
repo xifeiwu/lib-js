@@ -1,5 +1,5 @@
 /** function can be used on both fe and node */
-export * from './utils';
+export * from './service';
 export * from './date';
 export * from './url';
 export * from './reg';

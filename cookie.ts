@@ -1,7 +1,7 @@
 // Cookie rfc doc: https://datatracker.ietf.org/doc/html/rfc6265
 // Node module [cookies](https://github.com/pillarjs/cookies/blob/master/index.js)
 
-import {isBoolean, isNumber, isPlainObject, isString} from './utils';
+import {isBoolean, isNumber, isPlainObject, isString} from './service';
 
 interface CookieProps {
   name: string;

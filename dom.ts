@@ -1,4 +1,4 @@
-import {isObject, isString} from './utils';
+import {isObject, isString} from './service';
 
 export function clsx(...argv: Array<string | Array<string> | {[key: string]: boolean}>): string {
   if (!Array.isArray(argv)) {

@@ -1,4 +1,4 @@
-import {isPlainObject} from '../utils';
+import {isPlainObject} from '../service';
 
 export default function escapeStringRegexp(str: string) {
   if (typeof str !== 'string') {

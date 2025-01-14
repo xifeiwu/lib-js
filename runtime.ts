@@ -1,4 +1,4 @@
-import {isNumber, isString} from './utils';
+import {isNumber, isString} from './service';
 import {decodeQueryString} from './url';
 
 interface IUrl {
