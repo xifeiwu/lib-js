@@ -126,7 +126,7 @@ export function getUrlPropsFromConfig<T extends UrlProps>(props: T) {
  * urlInstanceToProps: urlInstance -> NormalizedUrlProps
  * toNormalizedUrlProps
  */
-
+const deepMerge = customDeepMerge({conflictSolution: {array: 'concat'}});
 /**
  * Pass url props or any combination, and return a NormalizedUrlProps
  * @param props
@@ -175,10 +175,7 @@ export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps 
       if (!query) {
         query = originProps.query;
       } else {
-        query = customDeepMerge({mergeArraySolution: 'concat'})(
-          convertQueryValueToArray(originProps.query),
-          convertQueryValueToArray(query)
-        );
+        query = deepMerge(convertQueryValueToArray(originProps.query), convertQueryValueToArray(query));
       }
       if (!hash && originProps.hash) {
         hash = originProps.hash;
@@ -192,10 +189,7 @@ export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps 
       if (!query) {
         query = originProps.query;
       } else {
-        query = customDeepMerge({mergeArraySolution: 'concat'})(
-          convertQueryValueToArray(originProps.query),
-          convertQueryValueToArray(query)
-        );
+        query = deepMerge(convertQueryValueToArray(originProps.query), convertQueryValueToArray(query));
       }
       if (!hash && originProps.hash) {
         hash = originProps.hash;

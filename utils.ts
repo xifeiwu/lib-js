@@ -249,8 +249,47 @@ interface DeepMerge {
   (...sources: any[]): any;
 }
 
-export function customDeepMerge(options?: {mergeArraySolution?: 'concat' | 'override'}): DeepMerge {
-  const {mergeArraySolution = 'override'} = options ?? {};
+type ValueType = 'instance' | 'plainObject' | 'array' | 'primtiveValue' | 'undefined';
+type HandleConflictWay = 'override' | 'concat' | 'merge';
+interface MergeOptions {
+  /**
+   * The only way of handle cross-ValueType conflict is override
+   * There are serveral value types:
+   * 1. instance, will override previous value anyway
+   * 2. plainObject, if previous is plainObject,will merge, else will override
+   * 3. array, will override if previous is not array, else depends on handleConflictWay
+   */
+  // handleConflictWay?: HandleConflictWay;
+  conflictSolution?: {
+    array?: HandleConflictWay;
+    object?: HandleConflictWay;
+    primitive?: Exclude<HandleConflictWay, 'merge'>;
+  };
+  undefinedAsPrimitive?: boolean;
+}
+
+/**
+ *
+ * @param options
+ * @returns
+ */
+export function customDeepMerge(options?: MergeOptions): DeepMerge {
+  const {
+    conflictSolution: {array: arraySolution = 'concat', primitive: primitiveSolution = 'override'} = {},
+    undefinedAsPrimitive,
+  } = options ?? {};
+  function getValueType(value: any): ValueType {
+    if (Array.isArray(value)) {
+      return 'array';
+    }
+    if (isPlainObject(value)) {
+      return 'plainObject';
+    }
+    if (!undefinedAsPrimitive && value === undefined) {
+      return 'undefined';
+    }
+    return 'primtiveValue';
+  }
   return function deepMerge(
     ...args: Array<{
       [key: string]: any;
@@ -267,37 +306,52 @@ export function customDeepMerge(options?: {mergeArraySolution?: 'concat' | 'over
     }
     const firstArgIsArray = Array.isArray(firstArg);
     const result: object | Array<any> = firstArgIsArray ? [] : {};
-    const assignValue = (value: any, key: string | number) => {
+    const combineValue = (preValue: any, value: any) => {
       if (isDate(value)) {
-        result[key] = new Date(value.getTime());
-      } else if (
-        isRegExp(value) ||
-        isFormData(value) ||
-        isFunction(value) ||
-        null == value ||
-        undefined === value
-      ) {
-        result[key] = value;
-      } else if (isObject(value)) {
-        const previousValue = result[key];
-        if (previousValue === undefined) {
-          result[key] = value;
-        } else {
-          const previousIsArray = Array.isArray(previousValue);
-          const currentIsArray = Array.isArray(value);
-          if (mergeArraySolution === 'concat' && previousIsArray && currentIsArray) {
-            result[key] = [...result[key], ...value];
-          } else {
-            result[key] = deepMerge(previousValue, value);
-          }
-        }
+        return new Date(value.getTime());
+      } else if (isRegExp(value) || isFormData(value) || isFunction(value) || null) {
+        return value;
       } else {
-        result[key] = value;
+        const preValueType = getValueType(preValue);
+        const valueType = getValueType(value);
+        if (preValueType === 'undefined') {
+          return value;
+        }
+        if (valueType === 'array') {
+          if (arraySolution === 'concat') {
+            if (preValueType === 'array') {
+              return [...preValue, ...value];
+            } else {
+              return [preValue, ...value];
+            }
+          } else if (arraySolution === 'merge') {
+            if (preValueType === 'array') {
+              return deepMerge(preValue, value);
+            }
+          }
+          return value;
+        } else if (valueType === 'plainObject') {
+          if (preValueType === 'plainObject') {
+            return deepMerge(preValue, value);
+          }
+          return value;
+        } else if (valueType === 'primtiveValue') {
+          if (primitiveSolution === 'concat') {
+            if (preValueType === 'array') {
+              return [...preValue, value];
+            } else {
+              return [preValue, value];
+            }
+          }
+          return value;
+        }
+        /** undefined can not override previous value by default */
       }
+      return preValue;
     };
     for (const it of filteredArgs) {
       for (const [key, value] of Object.entries(it)) {
-        assignValue(value, key);
+        result[key] = combineValue(result[key], value);
       }
     }
     return result;
