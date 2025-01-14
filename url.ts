@@ -307,19 +307,19 @@ function convertQuery(query: UrlQuery) {
 export function isSameUrlTarget(
   url1: UrlFormat,
   url2?: UrlFormat,
-  options?: {ignoreOriginCompare?: boolean; queryCompareConfig?: DeepEqualConfig}
+  compareOptions?: {ignoreOrigin?: boolean; queryCompare?: DeepEqualConfig}
 ) {
   if (url2 === undefined) {
     return false;
   }
-  const {ignoreOriginCompare, queryCompareConfig} = options ?? {};
+  const {ignoreOrigin, queryCompare} = compareOptions ?? {};
   const url1Props = toNormalizedUrlProps(url1);
   const url2Props = toNormalizedUrlProps(url2);
   /** Should compare hash or not? */
   if (url1Props.pathname !== url2Props.pathname) {
     return false;
   }
-  if (ignoreOriginCompare === false && url1Props.origin !== url2Props.origin) {
+  if (!ignoreOrigin && url1Props.origin !== url2Props.origin) {
     return false;
   }
   const query1 = url1Props.query;
@@ -328,11 +328,10 @@ export function isSameUrlTarget(
     return false;
   }
   if (query1 && query2) {
-    if (!deepEqual(convertQuery(query1), convertQuery(query2))) {
+    if (!deepEqual(convertQuery(query1), convertQuery(query2), queryCompare)) {
       return false;
     }
   }
-
   return true;
 }
 

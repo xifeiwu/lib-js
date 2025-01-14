@@ -405,9 +405,10 @@ export function deepEqual(
   globalState.compareCnt++;
   let isEqual = false;
   let unEqualKey: string | number | undefined;
-  const includeKeys = includeObjectKeys ? Object.keys(includeObjectKeys) : null;
+  const includeKeys = isPlainObject(includeObjectKeys) ? Object.keys(includeObjectKeys) : null;
   /** only use exclude keys when include keys is not set */
-  const excludeKeys = includeKeys === null && excludeObjectKeys ? Object.keys(excludeObjectKeys) : null;
+  const excludeKeys =
+    includeKeys === null && isPlainObject(excludeObjectKeys) ? Object.keys(excludeObjectKeys) : null;
   if (isObject(source1) && isObject(source2)) {
     const keys1 = Object.keys(source1);
     const keys2 = Object.keys(source2);
@@ -433,8 +434,8 @@ export function deepEqual(
           source1[key],
           source2[key],
           {
-            includeObjectKeys: includeKeys ? includeObjectKeys[key] : null,
-            excludeObjectKeys: excludeKeys ? excludeObjectKeys[key] : null,
+            includeObjectKeys: includeKeys ? includeObjectKeys[key] : undefined,
+            excludeObjectKeys: excludeKeys ? excludeObjectKeys[key] : undefined,
             debug,
             depth: depth + 1,
             keyStack: keyStack.concat(key),
