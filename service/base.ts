@@ -124,14 +124,25 @@ export function toInteger(value: any, solution?: 'floor' | 'ceil' | 'round') {
   return Math[solution](num);
 }
 
-export function toString(value: any) {
-  if (isString(value)) {
+export function getSubstring(value: string, maxLength?: number) {
+  if (maxLength === undefined) {
     return value;
   }
-  if (isObject(value)) {
-    return JSON.stringify(value);
+  if (maxLength > 0) {
+    return value.substring(0, maxLength);
   }
-  return String(value);
+  return value;
+}
+export function toString(value: any, options?: {maxLength?: number}): string {
+  const {maxLength} = options ?? {};
+  let result;
+  if (isString(value)) {
+    result = value as string;
+  } else if (isObject(value)) {
+    result = JSON.stringify(value);
+  }
+  result = value + '';
+  return getSubstring(result, maxLength);
 }
 
 /**
