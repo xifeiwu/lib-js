@@ -425,3 +425,21 @@ export function uuid(targetLength = 32) {
   //     .join('') + timeSuffix
   // );
 }
+
+/**
+ * Should be null: empty object, array with length equal 0, undefined
+ * In some cases empty object has the same meaning as undefined, such as
+ * URL.searchParams.query, or empty json payload
+ */
+export function unifyNull(value: any) {
+  if (value === undefined) {
+    return null;
+  } else if (Array.isArray(value) && value.length === 0) {
+    return null;
+  } else if (isPlainObject(value)) {
+    if (Object.keys(value).length === 0) {
+      return null;
+    }
+  }
+  return value;
+}

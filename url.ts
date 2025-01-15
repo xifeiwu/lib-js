@@ -1,5 +1,5 @@
 import {UrlProps, NormalizedUrlProps, UrlFormat, DeepEqualConfig, UrlQuery} from './types';
-import {customDeepMerge, deepEqual, isObject, isPlainObject, isString} from './service';
+import {customDeepMerge, deepEqual, unifyNull, isObject, isPlainObject, isString} from './service';
 
 /**
  * @deprecated by concatPath
@@ -319,8 +319,8 @@ export function isSameUrlTarget(
   if (!ignoreOrigin && url1Props.origin !== url2Props.origin) {
     return false;
   }
-  const query1 = url1Props.query;
-  const query2 = url2Props.query;
+  const query1 = unifyNull(url1Props.query);
+  const query2 = unifyNull(url2Props.query);
   if ((Number(!!query1) ^ Number(!!query2)) === 1) {
     return false;
   }
