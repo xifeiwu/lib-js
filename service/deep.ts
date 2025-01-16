@@ -1,4 +1,3 @@
-
 /**
  * Deep merge several params value into a totally new object.
  * NOTICE:
@@ -9,8 +8,17 @@
 // export function deepMerge<T, U, V>(source1: T, source2: U, source3: V): T & U & V;
 // export function deepMerge<T, U, V, W>(source1: T, source2: U, source3: V, source4: W): T & U & V & W;
 
-import { DeepEqualConfig } from "../types";
-import { hasOwnProperty, isDate, isFormData, isFunction, isObject, isPlainObject, isRegExp } from "./base";
+import {DeepEqualConfig} from '../types';
+import {
+  hasOwnProperty,
+  isArray,
+  isDate,
+  isFormData,
+  isFunction,
+  isObject,
+  isPlainObject,
+  isRegExp,
+} from './base';
 
 // export function deepMerge(...sources: any[]): any;
 export const deepMerge: DeepMerge = customDeepMerge();
