@@ -19,3 +19,5 @@ export interface DeepEqualConfig {
   /** used when you do not want to print all keyStack */
   maxPrintDepth?: number;
 }
+
+export type FilterItem = string | number | object | RegExp | ((value: any) => boolean);

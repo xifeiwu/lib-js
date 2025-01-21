@@ -1,7 +1,7 @@
+import {FilterItem} from '../types';
 import {isString, isNumber, isFunction, isPlainObject, isRegExp} from './base';
 import {deepEqual} from './deep';
 
-export type FilterItem = string | number | object | RegExp | ((value: any) => boolean);
 export function matchFilter(filter: FilterItem, value: string | number | object) {
   let matched = false;
   if (isString(filter) || isNumber(filter)) {
