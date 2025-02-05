@@ -101,3 +101,15 @@ export function get<T extends object>(obj: T, params: Array<string | number>, de
   }
   return current !== undefined ? current : defaultValue;
 }
+
+export function convertKeyToLowerCase<T extends object>(obj: T) {
+  if (!obj) {
+    return obj;
+  }
+  return Object.entries(obj).reduce<T>((sum, [key, value]) => {
+    return {
+      ...sum,
+      [key.toLocaleLowerCase()]: value,
+    };
+  }, {} as T);
+}
