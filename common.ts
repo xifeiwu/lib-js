@@ -6,7 +6,7 @@ export * from './reg';
 export * from './dom';
 export * from './cookie';
 export * from './axios-wrapper';
-export * from './types';
+export * from './types/common';
 export * from './lib/humanize';
 export * from './lib/pickle';
 export * from './lib/html-parser';
