@@ -1,5 +1,6 @@
 export * from './port';
 
-export enum Site {
+export enum Env {
+  local = 'local',
   elif = 'elif',
 }
