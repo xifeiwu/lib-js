@@ -1,5 +1,5 @@
 export * from './port';
 
-export const SITE = {
-  elif: 'elif',
-};
+export enum Site {
+  elif = 'elif',
+}
