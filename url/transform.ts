@@ -266,7 +266,7 @@ export function toUrlProps(source: UrlFormat): NormalizedUrlProps {
       if (!originReg.test(source as string)) {
         hasOrigin = false;
       }
-      url = new URL(source, defaultOrigin);
+      url = new URL(source as string, defaultOrigin);
     } else {
       url = source as URL;
     }
