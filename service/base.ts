@@ -450,3 +450,43 @@ export function unifyNull(value: any) {
 export function unifyUndefined(value: any) {
   return unifyEmpty(value, undefined);
 }
+
+const errStackReg = / *at *([^\( ]*) *\(([^)]*)\) *$/;
+export function getCallerInfo(options?: {excludePath?: string}) {
+  const {excludePath} = options ?? {};
+  const stack = new Error().stack.split('\n');
+  const callStack: {
+    fullPath: string;
+    funcName: string;
+    row: string;
+    col: string;
+  }[] = [];
+  for (const line of stack) {
+    const result = errStackReg.exec(line);
+    if (!result) {
+      continue;
+    }
+    const [_, funcName, fileAndLoc] = result;
+    const splited = fileAndLoc.split(':');
+    const col = splited.pop();
+    const row = splited.pop();
+    const fullPath = splited.join('');
+    callStack.push({
+      fullPath,
+      funcName,
+      row,
+      col,
+    });
+  }
+  const excludes = [__filename];
+  if (excludePath) {
+    excludes.push(excludePath);
+  }
+  const callerInfo = callStack.find(it => {
+    return !excludes.includes(it.fullPath);
+  });
+  if (!callerInfo) {
+    return null;
+  }
+  return callerInfo;
+}

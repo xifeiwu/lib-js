@@ -19,7 +19,8 @@ function assertDeepEqual(actual: unknown, expected: unknown, message?: string | 
   } else {
     console.log(`${actual} is not equal to ${expected}`);
   }
-  throw new Error();
+  const err = new Error();
+  throw err;
 }
 assert.equal = assertDeepEqual;
 assert.deepEqual = assertDeepEqual;

@@ -1,9 +1,8 @@
 import {ExpectedAsFunc, FuncTestCase, InstanceTestCase, RunFuncOptions} from '../types';
-import {isFunction} from './base';
+import {getCallerInfo, isFunction} from './base';
 import {assert} from './assert';
 
 const log = console.log;
-
 /**
  * Run allCases for one func
  * @param func
@@ -15,19 +14,24 @@ export async function runFuncTestCases<FuncType extends (...param: any) => any>(
   allCases: Array<FuncTestCase<FuncType>>,
   options?: RunFuncOptions
 ) {
+  const callerInfo = getCallerInfo({excludePath: __filename});
+  if (callerInfo) {
+    const {funcName, fullPath, row, col} = callerInfo;
+    log(`Will run test function ${funcName} at ${fullPath}:${row}:${col}`);
+  }
   for (const oneCase of allCases) {
     const {ignore, description, params, expected, dryRun} = {...(options ?? {}), ...oneCase};
     if (ignore) {
-      log({color: 'yellow'}, 'Ignore the case', ...description);
+      log('Ignore the case', ...description);
       continue;
     }
     if (description && description.length > 0) {
-      log({color: 'yellow'}, 'Run the case', ...description);
+      log('Run the case', ...description);
     }
     // @ts-ignore
     const result = await func(...params);
     if (dryRun) {
-      log({}, result);
+      log(result);
     } else {
       if (isFunction(expected)) {
         assert((expected as ExpectedAsFunc<FuncType>)(result));
@@ -36,6 +40,7 @@ export async function runFuncTestCases<FuncType extends (...param: any) => any>(
       }
     }
   }
+  log('All Success');
 }
 
 /**
@@ -57,7 +62,7 @@ export async function runInstanceTestCase<Cls extends {[key: string]: Function |
     }
     const results = await instance[funcName](...params);
     if (dryRun) {
-      log({}, results);
+      log(results);
     } else {
       assert.deepEqual(expected, results);
     }
