@@ -1,21 +1,23 @@
+import {isNumber} from '../../service';
+
 interface NumberFormatOption {
   decimals?: number;
   decPoint?: string;
   thousandsSep?: string;
 }
 
+const defaultNumberFormatConfig: NumberFormatOption = {
+  decimals: 2,
+  decPoint: '.',
+  thousandsSep: ',',
+};
 /**
  * format number by adding thousands separaters and significant digits while rounding
  */
-export function numberFormat(value: number, options?: NumberFormatOption) {
-  options = {
-    decimals: 2,
-    decPoint: '.',
-    thousandsSep: ',',
-    ...(options ?? {}),
-  };
-  const {thousandsSep = ',', decPoint = '.'} = options;
-  let decimals = options.decimals;
+export function formatNumber(value: number, options?: NumberFormatOption) {
+  const mergedOptions = {...defaultNumberFormatConfig, ...(options ?? {})};
+  const {thousandsSep, decPoint} = mergedOptions;
+  let decimals = mergedOptions.decimals;
   if (Number.isInteger(value)) {
     decimals = 0;
   }
@@ -40,28 +42,25 @@ export function numberFormat(value: number, options?: NumberFormatOption) {
 }
 
 interface IntWordOption extends NumberFormatOption {
-  units?: string[];
-  kilo?: number;
+  units: string[];
+  kilo: number;
   suffixSep?: string;
 }
+const defaultWordIntConfig: IntWordOption = {
+  ...defaultNumberFormatConfig,
+  units: ['', 'K', 'M', 'B', 'T'],
+  kilo: 1000,
+  suffixSep: '',
+};
 /**
  * Formats the value like a 'human-readable' number (i.e. '13 K', '4.1 M', '102', etc).
  *
  * For example:
  * If value is 123456789, the output would be 117.7 M.
  */
-export const intWord = (value: number, options?: IntWordOption) => {
-  const {units, kilo, decimals, decPoint, thousandsSep, suffixSep} = Object.assign(
-    {
-      units: ['', 'K', 'M', 'B', 'T'],
-      kilo: 1000,
-      decimals: 2,
-      decPoint: '.',
-      thousandsSep: ',',
-      suffixSep: '',
-    },
-    options
-  );
+export const wordInt = (value: number, options?: Partial<IntWordOption>) => {
+  const mergedOptions = {...defaultWordIntConfig, ...(options ?? {})};
+  const {units, kilo, decimals, decPoint, thousandsSep, suffixSep} = mergedOptions;
   let unit = units.length - 1;
   for (let i = 0; i < units.length; i++) {
     if (value < Math.pow(kilo, i + 1)) {
@@ -71,7 +70,14 @@ export const intWord = (value: number, options?: IntWordOption) => {
   }
   const humanized = value / Math.pow(kilo, unit);
   const suffix = units[unit] ? suffixSep + units[unit] : '';
-  return numberFormat(humanized, {decimals, decPoint, thousandsSep}) + suffix;
+  return formatNumber(humanized, {decimals, decPoint, thousandsSep}) + suffix;
+};
+
+const defaultBytesConfig: IntWordOption = {
+  ...defaultWordIntConfig,
+  units: ['', 'K', 'M', 'G', 'T', 'P'],
+  kilo: 1024,
+  thousandsSep: '',
 };
 /**
  * Formats the value like a 'human-readable' file size (i.e. '13 KB', '4.1 MB', '102 bytes', etc).
@@ -79,31 +85,27 @@ export const intWord = (value: number, options?: IntWordOption) => {
  * For example:
  * If value is 123456789, the output would be 117.7 MB.
  */
-export const filesize = (filesize, options?: Omit<IntWordOption, 'units'>) => {
-  const defaultOptions: IntWordOption = {
-    kilo: 1024,
-    decimals: 2,
-    decPoint: '.',
-    thousandsSep: ',',
-    suffixSep: '',
-  };
-  const mergedOptions = Object.assign(defaultOptions, options ? options : {});
-  const {kilo, decPoint, thousandsSep, suffixSep} = mergedOptions;
-  let {decimals} = mergedOptions;
-  // kilo = kilo === undefined ? 1024 : kilo;
-  if (filesize <= 0) {
-    return '0 bytes';
-  }
-  // if (filesize < kilo && decimals === undefined) {
-  //   decimals = 0;
-  // }
-  return intWord(filesize, {
-    // units: ['bytes', 'KB', 'MB', 'GB', 'TB', 'PB'],
-    units: ['B', 'KB', 'MB', 'GB', 'TB', 'PB'],
-    kilo,
-    decimals,
-    decPoint,
-    thousandsSep,
-    suffixSep,
-  });
+export const wordByte = (filesize: number, options?: Pick<IntWordOption, 'units' | 'decimals'>) => {
+  const mergedOptions = {...defaultBytesConfig, ...(options ?? {})};
+  return wordInt(filesize, mergedOptions);
 };
+
+export function wordToByte(word: string | number, options?: Pick<IntWordOption, 'units'>) {
+  if (isNumber(word)) {
+    return word;
+  }
+  const mergedOptions = {...defaultBytesConfig, ...(options ?? {})};
+  const {units, kilo} = mergedOptions;
+  const chars = (word as string).split('').filter(it => it !== ' ');
+  if (chars.length === 0) {
+    return 0;
+  }
+  const lastChar = chars[chars.length - 1];
+  const index = units.slice(1).findIndex(it => lastChar.toUpperCase() === it);
+  const unit = index !== -1 ? index + 1 : 0;
+  const value = parseInt(chars.slice(0, -1).join(), 10);
+  if (Number.isNaN(value)) {
+    return 0;
+  }
+  return Math.pow(kilo, unit) * value;
+}
