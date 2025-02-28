@@ -58,7 +58,7 @@ const defaultWordIntConfig: IntWordOption = {
  * For example:
  * If value is 123456789, the output would be 117.7 M.
  */
-export const wordInt = (value: number, options?: Partial<IntWordOption>) => {
+export const intToWord = (value: number, options?: Partial<IntWordOption>) => {
   const mergedOptions = {...defaultWordIntConfig, ...(options ?? {})};
   const {units, kilo, decimals, decPoint, thousandsSep, suffixSep} = mergedOptions;
   let unit = units.length - 1;
@@ -85,9 +85,9 @@ const defaultBytesConfig: IntWordOption = {
  * For example:
  * If value is 123456789, the output would be 117.7 MB.
  */
-export const wordByte = (filesize: number, options?: Pick<IntWordOption, 'units' | 'decimals'>) => {
+export const byteToWord = (filesize: number, options?: Pick<IntWordOption, 'units' | 'decimals'>) => {
   const mergedOptions = {...defaultBytesConfig, ...(options ?? {})};
-  return wordInt(filesize, mergedOptions);
+  return intToWord(filesize, mergedOptions);
 };
 
 export function wordToByte(word: string | number, options?: Pick<IntWordOption, 'units'>) {
@@ -103,7 +103,7 @@ export function wordToByte(word: string | number, options?: Pick<IntWordOption, 
   const lastChar = chars[chars.length - 1];
   const index = units.slice(1).findIndex(it => lastChar.toUpperCase() === it);
   const unit = index !== -1 ? index + 1 : 0;
-  const value = parseInt(chars.slice(0, -1).join(), 10);
+  const value = parseFloat(chars.slice(0, -1).join(''));
   if (Number.isNaN(value)) {
     return 0;
   }
