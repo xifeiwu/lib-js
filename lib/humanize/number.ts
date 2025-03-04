@@ -92,7 +92,7 @@ export const byteToWord = (filesize: number, options?: Pick<IntWordOption, 'unit
 
 export function wordToByte(word: string | number, options?: Pick<IntWordOption, 'units'>) {
   if (isNumber(word)) {
-    return word;
+    return word as number;
   }
   const mergedOptions = {...defaultBytesConfig, ...(options ?? {})};
   const {units, kilo} = mergedOptions;
