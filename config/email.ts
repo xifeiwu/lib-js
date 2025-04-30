@@ -1,7 +1,7 @@
-type Email = 'wuxifei2016@gmail.com' | '2020@88.com' | 'xfwu@conviva.com' | 'xifei_wu@qq.com';
+import {MyEmail} from '../types/config';
 
-export const emails: {
-  [emails in Email]: Email;
+export const MY_EMAIL: {
+  [emails in MyEmail]: MyEmail;
 } = {
   'wuxifei2016@gmail.com': 'wuxifei2016@gmail.com',
   '2020@88.com': '2020@88.com',
