@@ -26,7 +26,7 @@ export function getSequentialBase64String(size: number) {
   while (result.length < size) {
     result += base64url;
   }
-  return result.substring(0, size + 1);
+  return result.substring(0, size);
 }
 
 export function getSequentialBase64Array(size: number) {
