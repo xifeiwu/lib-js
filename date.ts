@@ -27,7 +27,7 @@ export function toDate(date: string | number | Date): Date {
 /**
  * transfer to formated date string
  * @date timestamp of date
- * @fmt the format of result, such as yyyy-MM-dd hh:mm:ss.SSS
+ * @fmt the format of result, such as yyyy-MM-dd hh:mm:ss.SSS, yyyy-MM-ddThh:mm:ss
  */
 export function formatDate(date: string | number | Date | null, fmt: string) {
   if (!date) {
