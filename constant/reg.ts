@@ -13,3 +13,7 @@ const REG: {
 export function getRegOf(key: string): RegExp {
   return REG[key];
 }
+
+// POST /posts/42/comments HTTP/1.1\r\n
+export const REG_HTTP_REQUEST_FIRST_LINE =
+  /^(get|post|put|patch|options|delete|head|connect)\s([^\s]+)\s(http\/\d\.\d)(?:\r\n)?$/i;
