@@ -18,5 +18,9 @@ export function getRegOf(key: string): RegExp {
 export const REG_HTTP_REQUEST_FIRST_LINE =
   /^(get|post|put|patch|options|delete|head|connect)\s([^\s]+)\s(http\/\d\.\d)(?:\r\n)?$/i;
 
-  // HTTP/1.1 200 OK
+// HTTP/1.1 200 OK
 export const REG_HTTP_RESPONSE_FIRST_LINE = /^(http\/\d\.\d)\s+([\d]+)\s+(.*)(?:\r\n)?$/i;
+
+// HTTP header
+export const REG_HTTP_HEADER = /^ *([^:]*): *(.*)(?:\r\n)?$/i;
+
