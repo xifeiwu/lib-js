@@ -67,3 +67,28 @@ export function getDate(d: Date | number | string): Date {
   d = toDate(d);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
+
+export function toLocalISOString(date = new Date()) {
+  const tzOffset = -date.getTimezoneOffset();
+  const sign = tzOffset >= 0 ? '+' : '-';
+  const pad = n => String(Math.floor(Math.abs(n))).padStart(2, '0');
+  const offsetHours = pad(tzOffset / 60);
+  const offsetMinutes = pad(tzOffset % 60);
+  return (
+    date.getFullYear() +
+    '-' +
+    pad(date.getMonth() + 1) +
+    '-' +
+    pad(date.getDate()) +
+    'T' +
+    pad(date.getHours()) +
+    ':' +
+    pad(date.getMinutes()) +
+    ':' +
+    pad(date.getSeconds()) +
+    sign +
+    offsetHours +
+    ':' +
+    offsetMinutes
+  );
+}
