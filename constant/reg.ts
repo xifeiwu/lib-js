@@ -1,3 +1,5 @@
+import {LETTERS_BASE64} from './string';
+
 const REG: {
   [key: string]: RegExp;
 } = {
@@ -24,3 +26,4 @@ export const REG_HTTP_RESPONSE_FIRST_LINE = /^(http\/\d\.\d)\s+([\d]+)\s+(.*)(?:
 // HTTP header
 export const REG_HTTP_HEADER = /^ *([^:]*): *(.*)(?:\r\n)?$/i;
 
+export const REG_BASE64 = new RegExp(`[${LETTERS_BASE64}]+`);
