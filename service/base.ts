@@ -80,6 +80,12 @@ export function isFunction(val: any) {
   return toStr === '[object Function]' || toStr === '[object AsyncFunction]';
 }
 
+export function isAsyncFunction(val: any) {
+  const toString = Object.prototype.toString;
+  const toStr = toString.call(val);
+  return toStr === '[object AsyncFunction]';
+}
+
 export function isArray(arr: any) {
   if (typeof Array.isArray === 'function') {
     return Array.isArray(arr);
