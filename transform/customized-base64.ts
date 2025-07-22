@@ -1,4 +1,4 @@
-import {BASE64_CHARS} from '../constant';
+import {LETTERS_BASE64} from '../constant';
 import {stringToNumberArray} from './utils';
 
 /**
@@ -12,23 +12,27 @@ export const base64Chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP
 export const base64url = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 export function getBase64CharByIndex(index: number) {
-  return BASE64_CHARS[index % BASE64_CHARS.length];
+  return LETTERS_BASE64[index % LETTERS_BASE64.length];
 }
 
 export function getRandomBase64String(size: number) {
   let i = 0;
   const chars: string[] = [];
   while (i < size) {
-    chars.push(getBase64CharByIndex(Math.floor(Math.random() * BASE64_CHARS.length)));
+    chars.push(getBase64CharByIndex(Math.floor(Math.random() * LETTERS_BASE64.length)));
     i++;
   }
   return chars.join('');
 }
 
+export function uuid(targetLength = 32) {
+  return getRandomBase64String(targetLength);
+}
+
 export function getSequentialBase64String(size: number) {
-  let result = BASE64_CHARS;
+  let result = LETTERS_BASE64;
   while (result.length < size) {
-    result += BASE64_CHARS;
+    result += LETTERS_BASE64;
   }
   return result.substring(0, size);
 }
@@ -43,7 +47,7 @@ export function getSequentialBase64Array(size: number) {
  * @returns
  */
 export function getBufferByBase64Code(size: number) {
-  const codeOfBase64 = BASE64_CHARS.split('').map(char => {
+  const codeOfBase64 = LETTERS_BASE64.split('').map(char => {
     return char.charCodeAt(0);
   });
   const uint8 = new Uint8Array(size);
@@ -56,7 +60,7 @@ export function getBufferByBase64Code(size: number) {
 }
 
 export function getBufferListByBase64Code(config: {bufSize: number; listSize: number}): Uint8Array[] {
-  const codeOfBase64 = BASE64_CHARS.split('').map(char => {
+  const codeOfBase64 = LETTERS_BASE64.split('').map(char => {
     return char.charCodeAt(0);
   });
   const {bufSize, listSize} = config;
@@ -87,7 +91,7 @@ export function from16To64(str: string) {
     const value = parseInt(subStr, 16);
     const first = value % 64;
     const second = Math.floor(value / 64);
-    res = BASE64_CHARS[second] + BASE64_CHARS[first] + res;
+    res = LETTERS_BASE64[second] + LETTERS_BASE64[first] + res;
     end = end - 3;
   }
   return res;
@@ -104,8 +108,8 @@ export function from64To16(str: string) {
   while (end > 0) {
     const start = end > 2 ? end - 2 : 0;
     const subStr = str.slice(start, end);
-    const second = BASE64_CHARS.indexOf(subStr[0]);
-    const first = BASE64_CHARS.indexOf(subStr[1]);
+    const second = LETTERS_BASE64.indexOf(subStr[0]);
+    const first = LETTERS_BASE64.indexOf(subStr[1]);
     if (second + first <= -2) {
       throw new Error(`${subStr} is not a base64 string`);
     }
