@@ -1,4 +1,4 @@
-import {isNumber} from './base';
+import {isString} from './base';
 
 export function getSequenceMatcher(target: string | Array<number>) {
   if (target.length === 0) {
@@ -9,7 +9,7 @@ export function getSequenceMatcher(target: string | Array<number>) {
     index = 0;
   }
   return (n: number | string) => {
-    n = !isNumber(n) ? Buffer.from(n as string)[0] : n;
+    n = isString(n) ? n.charCodeAt(0) : n;
     if (n === target[index]) {
       index++;
     } else {

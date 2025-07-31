@@ -466,6 +466,7 @@ export function getCallerInfo(options?: {excludePath?: string}) {
       col,
     });
   }
+  // @ts-ignore TODO: browser not support __filename
   const excludes = [__filename];
   if (excludePath) {
     excludes.push(excludePath);

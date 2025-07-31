@@ -14,6 +14,7 @@ export async function runFuncTestCases<FuncType extends (...param: any) => any>(
   allCases: Array<FuncTestCase<FuncType>>,
   options?: RunFuncOptions
 ) {
+  // @ts-ignore TODO: browser not support __filename
   const callerInfo = getCallerInfo({excludePath: __filename});
   if (callerInfo) {
     const {funcName, fullPath, row, col} = callerInfo;
