@@ -162,7 +162,7 @@ export function ast2html(ast: AstElement | AstText): string {
       attrsStr = Object.entries(attrs)
         .map(([key, value]) => {
           // @ts-ignore
-          return fillAttrs[key] ? key : `${key}=${value}`;
+          return fillAttrs[key] ? key : `${key}="${value}"`;
         })
         .join(' ');
     }
