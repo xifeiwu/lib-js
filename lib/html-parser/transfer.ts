@@ -1,6 +1,17 @@
-import {fillAttrs, HTMLParser, empty} from './htmlparser';
-import {AstAttr, AstAttrs, AstElement, AstFilter, AstText, AstType} from './types';
+import {createASTElement, createCommentlement, createTextlement} from './service';
+import {fillAttrs, HTMLParser, empty} from './service/htmlparser';
+import {AstAttrs, AstElement, AstFilter, AstText, AstType} from './types';
 
+/**
+ * Only used for parse
+ */
+export interface AstAttrItem {
+  name: string;
+  value: string;
+  escaped: string;
+  /** 取字符串 */
+  str: string;
+}
 /**
  * 获取最外层的node结点
  * 0 whole
@@ -64,12 +75,21 @@ export function html2ast(
   const parentStack: AstElement[] = [];
 
   HTMLParser(templte, {
-    start(tag: string, attrs: Array<AstAttr>, unary: boolean) {
+    start(tag: string, attrList: Array<AstAttrItem>, unary: boolean) {
       if (false === unary && parent) {
         parentStack.push(parent);
       }
 
-      const e = createASTElement(tag, attrs, parent);
+      const attrs: AstAttrs = attrList.reduce<AstAttrs>((sum, it) => {
+        const {name, str} = it;
+        const result = {
+          ...sum,
+          [name]: str,
+        };
+        return result;
+      }, {});
+
+      const e = createASTElement(tag, attrs, {parent});
 
       if (!root) {
         root = e;
@@ -98,56 +118,6 @@ export function html2ast(
   });
 
   return root;
-}
-
-function createASTElement(tag: string, attrs: Array<AstAttr>, parent?: AstElement): AstElement {
-  const e: AstElement = {
-    type: AstType.ELEMENT_NODE,
-    tag,
-    attrs: {},
-    parent,
-    children: [],
-  };
-  attrs.forEach(it => {
-    const {name, value, str} = it;
-    if (!e.attrs) {
-      e.attrs = {};
-    }
-    e.attrs[name] = str;
-    if (name === 'class') {
-      e.attrs.classList = str.split(' ').filter(c => Boolean(c));
-    }
-  });
-
-  if (parent) {
-    parent.children.push(e);
-  }
-
-  return e;
-}
-
-function createTextlement(text: string, parent?: AstElement) {
-  const e: AstText = {
-    type: AstType.TEXT_NODE,
-    text,
-    parent,
-  };
-  if (parent) {
-    parent.children.push(e);
-  }
-  return e;
-}
-
-function createCommentlement(text: string, parent?: AstElement): AstText {
-  const e: AstText = {
-    type: AstType.COMMENT_NODE,
-    text,
-    parent,
-  };
-  if (parent) {
-    parent.children.push(e);
-  }
-  return e;
 }
 
 export function ast2html(ast: AstElement | AstText): string {
@@ -190,12 +160,13 @@ function isMatch(ast: AstElement, filter: AstFilter) {
   if (id && id !== ast.attrs.id) {
     return false;
   }
-  if (Array.isArray(classList) && Array.isArray(ast.attrs.classList)) {
-    // @ts-ignore
-    if (!classList.every(it => (ast.attrs.classList as string[]).indexOf(it) > -1)) {
-      return false;
-    }
-  }
+  /** TODO: how to handle classList */
+  // if (Array.isArray(classList) && Array.isArray(ast.attrs.classList)) {
+  //   // @ts-ignore
+  //   if (!classList.every(it => (ast.attrs.classList as string[]).indexOf(it) > -1)) {
+  //     return false;
+  //   }
+  // }
   if (attrs) {
     if (!Object.entries(attrs).every(([key]) => attrs[key] === (ast.attrs as AstAttrs)[key])) {
       return false;
@@ -249,75 +220,6 @@ export function findAst(astElement: AstElement, filters: AstFilter[]): AstElemen
   };
   traverse(astElement, 0);
   return res;
-}
-
-/** 设置结点内容 */
-export function getText(ast: AstElement) {
-  if (!ast) {
-    return '';
-  }
-  const {children} = ast;
-  if (!Array.isArray(children)) {
-    return '';
-  }
-  const child = children.find(it => it.type === AstType.TEXT_NODE);
-  if (!child) {
-    return '';
-  }
-  return (child as AstText).text;
-}
-export function setText(ast: AstElement, text: string) {
-  if (!ast) {
-    return;
-  }
-  const {children} = ast;
-  if (!Array.isArray(children)) {
-    return;
-  }
-  const child = children.find(it => it.type === AstType.TEXT_NODE);
-  if (!child) {
-    return;
-  }
-  (child as AstText).text = text;
-}
-
-/** 属性相关 */
-// export function getAttrs(
-//   ast: ASTElement,
-//   attrs: string[]
-// ) {
-//   if (!ast) {
-//     return;
-//   }
-//   if (!ast.attrsMap) {
-//     ast.attrsMap = {};
-//   }
-//   const {attrsMap} = ast;
-//   return attrsMap[attr];
-// }
-export function getAttr(ast: AstElement, name: string): string {
-  if (!ast) {
-    return '';
-  }
-  const {attrs = {}} = ast;
-  return attrs[name];
-}
-export function setAttrs(
-  ast: AstElement,
-  newAttrs: {
-    [key: string]: string;
-  }
-) {
-  if (!ast) {
-    return;
-  }
-  if (!ast.attrs) {
-    ast.attrs = {};
-  }
-  const {attrs} = ast;
-  Object.entries(newAttrs).forEach(([key, value]) => {
-    attrs[key] = value;
-  });
 }
 
 export function formatHTML(str: string) {

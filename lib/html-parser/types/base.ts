@@ -42,14 +42,6 @@ export interface AstText {
   // isComment?: boolean;
 }
 
-interface AstExtralAttrs {
-  classList?: string[];
-}
-interface IAttrsNormal {
-  [key: string]: string;
-}
-export type AstAttrs = IAttrsNormal & AstExtralAttrs;
-
 export interface AstElement {
   type: AstType;
   tag: string;
@@ -59,16 +51,21 @@ export interface AstElement {
   // };
   /** 存放处理后的属性 */
   attrs?: AstAttrs;
-  children: Array<AstElement | AstText>;
-  parent?: AstElement | AstText;
+  /** A special attrs: class, set it as a property as classList is frequently used */
+  classList?: string[];
+  parent?: AstElement;
+  children: Array<AstItem>;
 }
-export interface AstAttr {
-  name: string;
-  value: string;
-  escaped: string;
-  /** 取字符串 */
-  str: string;
+
+export type AstItem = AstElement | AstText;
+
+// interface AstExtralAttrs {
+//   classList?: string[];
+// }
+interface IAttrsNormal {
+  [key: string]: string;
 }
+export type AstAttrs = IAttrsNormal;
 
 export interface AstFilter {
   tag?: string;

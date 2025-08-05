@@ -1,8 +1,6 @@
 const util = require('util');
 import {html2ast, ast2html, outterNode2ast, cloneAst, regExtractNodeHTML, findAst} from './transfer';
 import {AstElement, AstText} from './types';
-// console.log('html2ast');
-// console.log(html2ast);
 const htmlTemplate = `<div id="yddContainer" align=left style="padding:0px 0px 0px 0px;" disabled>
 <div>perfect</div>
 <div id="yddTop" class="ydd-sp">
