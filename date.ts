@@ -61,8 +61,19 @@ export function formatDate(date: string | number | Date | null, fmt: string) {
       );
     }
   }
-  return fmt;
+  const tzOffset = -date.getTimezoneOffset();
+  const sign = tzOffset >= 0 ? '+' : '-';
+  const pad = n => String(Math.floor(Math.abs(n))).padStart(2, '0');
+  const offsetHours = pad(tzOffset / 60);
+  const offsetMinutes = pad(tzOffset % 60);
+  const tzStr = sign + offsetHours + ':' + offsetMinutes;
+  return fmt + tzStr;
 }
+
+export function getDateWithFormat(fmt: string, date?: string | number | Date) {
+  return formatDate(date, fmt);
+}
+
 export function getDate(d: Date | number | string): Date {
   d = toDate(d);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
