@@ -14,5 +14,5 @@ export interface CreateAstElementNodeOptions {
 export interface HtmlTemplateOptions {
   title?: string;
   favicon?: string;
-  body: string;
+  body?: string;
 }
