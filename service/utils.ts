@@ -113,3 +113,37 @@ export function convertKeyToLowerCase<T extends object>(obj: T) {
     };
   }, {} as T);
 }
+
+/**
+ * Concat all parts of url, like the logic of path.join on nodejs.
+ * preserve the first / if the first param startsWith /, and the last / if the last param startsWith /
+ * @param args Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
+ * @returns
+ */
+export function joinPath(...args: string[]) {
+  args = args.filter(it => it.length > 0);
+  const argLength = args.length;
+  let prefix = '';
+  let suffix = '';
+  if (argLength > 0) {
+    if (args[0].startsWith('/')) {
+      args[0] = args[0].substring(1);
+      prefix = '/';
+    }
+  }
+  if (args.length > 1) {
+    if (args[argLength - 1].endsWith('/')) {
+      args[argLength - 1] = args[argLength - 1].substring(1);
+      suffix = '/';
+    }
+  }
+  return [
+    prefix,
+    args
+      .join('/')
+      .split('/')
+      .filter(it => String(it).length > 0)
+      .join('/'),
+    suffix,
+  ].join('');
+}
