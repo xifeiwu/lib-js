@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "rootDir": ".",
+    // "rootDir": ".",
     "outDir": ".",
     // "outDir": "./dist",
     "target": "ES2020",
