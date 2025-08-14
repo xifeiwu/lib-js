@@ -2,7 +2,7 @@
  * Used to work together with tool react-tsx-less
  * This file contains utility functions used on frontend build by react-tsx-less
  */
-import {AppInfo, ProjectInfo} from '../external';
+import {AppInfo, ProjectInfo, StaticInfo} from '../external';
 import {joinPath} from '../service';
 
 declare global {
@@ -109,4 +109,66 @@ export function getHtmlFileList(appInfo?: AppInfo): FileInfo[][] {
         };
       });
   });
+}
+
+export function getStaticInfoListOfProject(projectInfo: ProjectInfo): StaticInfo[] {
+  const {staticInfoList, apps = []} = projectInfo;
+  const infoList = [staticInfoList, ...apps.map(it => it.staticInfoList)]
+    .filter(it => Array.isArray(it))
+    .flat();
+  return infoList;
+}
+
+/**
+ * A map from target file to source file(s).
+ */
+export function getStaticFileMap(staticFiles: StaticInfo[], originValue?: Record<string, string | string[]>) {
+  const fileMap: Record<string, string | string[]> = {...(originValue ?? {})};
+  for (const info of staticFiles) {
+    const {files, from, to} = info;
+    for (const file of files) {
+      const toFile = joinPath(to, file);
+      const fromFile = joinPath(from, file);
+      if (fileMap[toFile] === undefined) {
+        fileMap[toFile] = fromFile;
+      } else {
+        if (!Array.isArray(fileMap[toFile])) {
+          fileMap[toFile] = [fileMap[toFile]];
+        }
+        fileMap[toFile].push(fromFile);
+      }
+    }
+  }
+  return fileMap;
+}
+
+export function getListItems(fileMap: Record<string, string | string[]>, options?: {htmlFirst?: boolean}) {
+  const fileList = Object.entries(fileMap).map<{
+    toFile: string;
+    fromFile: string;
+  }>(it => {
+    const [toFile, fromFile] = it;
+    return {
+      toFile,
+      fromFile: Array.isArray(fromFile) ? fromFile[0] : fromFile,
+    };
+  });
+  if (options?.htmlFirst) {
+    fileList.sort((pre, next) => {
+      const i1 = pre.toFile.endsWith('.html') ? 0 : 1;
+      const i2 = next.toFile.endsWith('.html') ? 0 : 1;
+      return i1 - i2;
+    });
+  }
+  const infoList = fileList.map(it => {
+    const {toFile, fromFile} = it;
+    return {
+      text: toFile,
+      href: '/' + toFile,
+      attrs: {
+        source: fromFile,
+      },
+    };
+  });
+  return infoList;
 }

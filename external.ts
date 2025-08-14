@@ -1,1 +1,1 @@
-export type {AppInfo, ProjectInfo} from '../../types/fe/react-tsx-less';
+export type {AppInfo, ProjectInfo, StaticInfo} from '../../types/fe/react-tsx-less';
