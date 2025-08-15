@@ -55,4 +55,14 @@ export const PORT: {
     description: 'assist for development of assist server',
   },
   /** End: for stable third-party service */
+
+  /**
+   * Start: for webpack dev server port
+   * start from 8020 to avoid conflict with frequently used ports, like 8000, 8080,
+   */
+  reactSmallApps: {
+    port: 8020,
+    description: 'small apps for react development',
+  },
+  /** End: for webpack dev server port */
 };
