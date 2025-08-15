@@ -40,13 +40,13 @@ export function getAppInfo(entryName?: string) {
  * 3. embedded on qiankun: ${groupName}/${entryName}/
  * @returns pathname prefix
  */
-export function getPrefixOfApp(appEntry: string, options?: {inQiankun?: boolean; prefix?: string}) {
+export function getUrlPrefixOfApp(appEntry: string, options?: {inQiankun?: boolean; prefix?: string}) {
   const app = getAppInfo(appEntry);
   if (!app) {
     throw new Error(`appEntry not exist in groupInfo: ${appEntry}`);
   }
   const {inQiankun, prefix = ''} = options ?? {};
-  const basename = joinPath('/', getPrefixOfProject({inQiankun}), prefix, appEntry);
+  const basename = joinPath('/', getUrlPrefixOfProject({inQiankun}), prefix, appEntry);
   if (basename.endsWith('/')) {
     return basename.substring(0, basename.length - 1);
   }
@@ -59,7 +59,7 @@ function getPublicPath() {
   }
   return '';
 }
-export function getPrefixOfProject(options?: {inQiankun?: boolean; prefix?: string}) {
+export function getUrlPrefixOfProject(options?: {inQiankun?: boolean; prefix?: string}) {
   const projectInfo = getProjectInfo();
   const {name: projectName} = projectInfo;
   const {inQiankun, prefix = ''} = options ?? {};
