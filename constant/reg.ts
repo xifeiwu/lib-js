@@ -27,3 +27,9 @@ export const REG_HTTP_RESPONSE_FIRST_LINE = /^(http\/\d\.\d)\s+([\d]+)\s+(.*)(?:
 export const REG_HTTP_HEADER = /^ *([^:]*): *(.*)(?:\r\n)?$/i;
 
 export const REG_BASE64 = new RegExp(`[${LETTERS_BASE64}]+`);
+
+// /^.\/[^/]+(?<!entry).tsx$/
+export const REG_STR_TSX_FILE_WITHOUT_ENTRY = `^\\./[^/]+(?<!entry)\\.tsx$`;
+
+// /^.\/[^/]+\/entry.tsx$/
+export const REG_STR_SUB_FOLDER_ENTRY_TSX = `^\\./[^/]+\/entry\\.tsx$`;
