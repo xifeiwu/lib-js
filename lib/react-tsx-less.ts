@@ -46,7 +46,7 @@ export function getUrlPrefixOfApp(appEntry: string, options?: {inQiankun?: boole
     throw new Error(`appEntry not exist in groupInfo: ${appEntry}`);
   }
   const {inQiankun, prefix = ''} = options ?? {};
-  const basename = joinPath('/', getUrlPrefixOfProject({inQiankun}), prefix, appEntry);
+  const basename = joinPath(getUrlPrefixOfProject({inQiankun}), prefix, appEntry);
   if (basename.endsWith('/')) {
     return basename.substring(0, basename.length - 1);
   }
@@ -63,10 +63,11 @@ export function getUrlPrefixOfProject(options?: {inQiankun?: boolean; prefix?: s
   const projectInfo = getProjectInfo();
   const {name: projectName} = projectInfo;
   const {inQiankun, prefix = ''} = options ?? {};
+  const parts = ['/', prefix];
   if (inQiankun || window.__POWERED_BY_QIANKUN__) {
-    return `/${projectName}/`;
+    parts.push(projectName);
   }
-  return '';
+  return joinPath(...parts);
 }
 
 interface FileInfo {
