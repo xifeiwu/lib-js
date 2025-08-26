@@ -33,12 +33,7 @@ export function getAppInfo(entryName?: string) {
 }
 
 /**
- * A properly formatted basename should have a leading slash, but no trailing slash.
- * Get pathname prefix for each app entry
- * 1. app only config: /
- * 2. app under group: ${entryName}/
- * 3. embedded on qiankun: ${groupName}/${entryName}/
- * @returns pathname prefix
+ * @deprecated by getPathPrefixOfApp
  */
 export function getUrlPrefixOfApp(appEntry: string, options?: {inQiankun?: boolean; prefix?: string}) {
   const app = getAppInfo(appEntry);
@@ -53,12 +48,28 @@ export function getUrlPrefixOfApp(appEntry: string, options?: {inQiankun?: boole
   return basename;
 }
 
+/**
+ * A properly formatted basename should have a leading slash, but no trailing slash.
+ * Get pathname prefix for each app entry
+ * 1. app only config: /
+ * 2. app under group: ${entryName}/
+ * 3. embedded on qiankun: ${groupName}/${entryName}/
+ * @returns pathname prefix
+ */
+export function getPathPrefixOfApp(appEntry: string, options?: {inQiankun?: boolean; prefix?: string}) {
+  return getUrlPrefixOfApp(appEntry, options);
+}
+
 function getPublicPath() {
   if (window.__POWERED_BY_QIANKUN__) {
     return window.__INJECTED_PUBLIC_PATH_BY_QIANKUN__;
   }
   return '';
 }
+
+/**
+ * @deprecated by getPathPrefixOfProject
+ */
 export function getUrlPrefixOfProject(options?: {inQiankun?: boolean; prefix?: string}) {
   const projectInfo = getProjectInfo();
   const {name: projectName} = projectInfo;
@@ -68,6 +79,9 @@ export function getUrlPrefixOfProject(options?: {inQiankun?: boolean; prefix?: s
     parts.push(projectName);
   }
   return joinPath(...parts);
+}
+export function getPathPrefixOfProject(options?: {inQiankun?: boolean; prefix?: string}) {
+  return getUrlPrefixOfProject(options);
 }
 
 interface FileInfo {
