@@ -60,8 +60,16 @@ export const PORT: {
    * Start: for webpack dev server port
    * start from 8020 to avoid conflict with frequently used ports, like 8000, 8080,
    */
+  frontEndTemPortStart: {
+    port: 8030,
+    description: "when find free port for front-end project's temporary usage, start from this port",
+  },
+  reactTsxLessClient: {
+    port: 8100,
+    description: 'react-tsx-less client',
+  },
   reactSmallApps: {
-    port: 8020,
+    port: 8101,
     description: 'small apps for react development',
   },
   /** End: for webpack dev server port */
