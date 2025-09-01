@@ -72,5 +72,9 @@ export const PORT: {
     port: 8101,
     description: 'small apps for react development',
   },
+  reactVendorExplore: {
+    port: 8102,
+    description: 'Explore the implementation of frequently used react component vendors on code level.',
+  },
   /** End: for webpack dev server port */
 };
