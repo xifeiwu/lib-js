@@ -35,13 +35,13 @@ export function getAppInfo(entryName?: string) {
 /**
  * @deprecated by getPathPrefixOfApp
  */
-export function getUrlPrefixOfApp(appEntry: string, options?: {inQiankun?: boolean; prefix?: string}) {
+export function getUrlPrefixOfApp(appEntry: string, options?: {addProjectName?: boolean; prefix?: string}) {
   const app = getAppInfo(appEntry);
   if (!app) {
     throw new Error(`appEntry not exist in groupInfo: ${appEntry}`);
   }
-  const {inQiankun, prefix = ''} = options ?? {};
-  const basename = joinPath(getUrlPrefixOfProject({inQiankun}), prefix, appEntry);
+  const {addProjectName, prefix = ''} = options ?? {};
+  const basename = joinPath(getPathPrefixOfProject({addProjectName}), prefix, appEntry);
   if (basename.endsWith('/')) {
     return basename.substring(0, basename.length - 1);
   }
@@ -56,7 +56,7 @@ export function getUrlPrefixOfApp(appEntry: string, options?: {inQiankun?: boole
  * 3. embedded on qiankun: ${groupName}/${entryName}/
  * @returns pathname prefix
  */
-export function getPathPrefixOfApp(appEntry: string, options?: {inQiankun?: boolean; prefix?: string}) {
+export function getPathPrefixOfApp(appEntry: string, options?: {addProjectName?: boolean; prefix?: string}) {
   return getUrlPrefixOfApp(appEntry, options);
 }
 
@@ -70,17 +70,17 @@ function getPublicPath() {
 /**
  * @deprecated by getPathPrefixOfProject
  */
-export function getUrlPrefixOfProject(options?: {inQiankun?: boolean; prefix?: string}) {
+export function getUrlPrefixOfProject(options?: {addProjectName?: boolean; prefix?: string}) {
   const projectInfo = getProjectInfo();
   const {name: projectName} = projectInfo;
-  const {inQiankun, prefix = ''} = options ?? {};
+  const {addProjectName, prefix = ''} = options ?? {};
   const parts = ['/', prefix];
-  if (inQiankun || window.__POWERED_BY_QIANKUN__) {
+  if (addProjectName || window.__POWERED_BY_QIANKUN__) {
     parts.push(projectName);
   }
   return joinPath(...parts);
 }
-export function getPathPrefixOfProject(options?: {inQiankun?: boolean; prefix?: string}) {
+export function getPathPrefixOfProject(options?: {addProjectName?: boolean; prefix?: string}) {
   return getUrlPrefixOfProject(options);
 }
 
