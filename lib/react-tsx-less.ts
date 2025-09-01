@@ -16,9 +16,31 @@ declare global {
   }
 }
 
+interface GetProjectPathPrefixOptions {
+  useProjectName?: boolean;
+  prefix?: string;
+}
+/**
+ * @deprecated by getPathPrefixOfProject
+ */
+export function getUrlPrefixOfProject(options?: GetProjectPathPrefixOptions) {
+  const projectInfo = getProjectInfo();
+  const {name: projectName} = projectInfo;
+  const {useProjectName, prefix = ''} = options ?? {};
+  const parts = ['/', prefix];
+  if (useProjectName || window.__POWERED_BY_QIANKUN__) {
+    parts.push(projectName);
+  }
+  return joinPath(...parts);
+}
+export function getPathPrefixOfProject(options?: GetProjectPathPrefixOptions) {
+  return getUrlPrefixOfProject(options);
+}
+
 export function getProjectInfo() {
   return window.projectInfo;
 }
+
 export function getApps() {
   return window.projectInfo?.apps;
 }
@@ -35,16 +57,12 @@ export function getAppInfo(entryName?: string) {
 /**
  * @deprecated by getPathPrefixOfApp
  */
-export function getUrlPrefixOfApp(
-  appEntry: string,
-  options?: {includeProjectName?: boolean; prefix?: string}
-) {
-  const app = getAppInfo(appEntry);
+export function getUrlPrefixOfApp(entryName: string, options?: GetProjectPathPrefixOptions) {
+  const app = getAppInfo(entryName);
   if (!app) {
-    throw new Error(`appEntry not exist in groupInfo: ${appEntry}`);
+    throw new Error(`appEntry not exist in groupInfo: ${entryName}`);
   }
-  const {includeProjectName, prefix = ''} = options ?? {};
-  const basename = joinPath(getPathPrefixOfProject({includeProjectName}), prefix, appEntry);
+  const basename = joinPath(getPathPrefixOfProject(options), entryName);
   if (basename.endsWith('/')) {
     return basename.substring(0, basename.length - 1);
   }
@@ -59,53 +77,30 @@ export function getUrlPrefixOfApp(
  * 3. embedded on qiankun: ${groupName}/${entryName}/
  * @returns pathname prefix
  */
-export function getPathPrefixOfApp(
-  appEntry: string,
-  options?: {includeProjectName?: boolean; prefix?: string}
-) {
+export function getPathPrefixOfApp(appEntry: string, options?: GetProjectPathPrefixOptions) {
   return getUrlPrefixOfApp(appEntry, options);
 }
 
-function getPublicPath() {
-  if (window.__POWERED_BY_QIANKUN__) {
-    return window.__INJECTED_PUBLIC_PATH_BY_QIANKUN__;
+export function getAppInfoByUrl(options?: GetProjectPathPrefixOptions) {
+  const appInfos = getApps();
+  const projectPrefix = getPathPrefixOfProject(options);
+  const {pathname} = location;
+  const sortedAppInfos = [...appInfos];
+  const appInfo = sortedAppInfos
+    .sort((pre, next) => next.entryName.length - pre.entryName.length)
+    .find(it => {
+      return pathname.startsWith(joinPath(projectPrefix, it.entryName));
+    });
+  if (!appInfo) {
+    return {};
   }
-  return '';
-}
-
-/**
- * @deprecated by getPathPrefixOfProject
- */
-export function getUrlPrefixOfProject(options?: {includeProjectName?: boolean; prefix?: string}) {
-  const projectInfo = getProjectInfo();
-  const {name: projectName} = projectInfo;
-  const {includeProjectName, prefix = ''} = options ?? {};
-  const parts = ['/', prefix];
-  if (includeProjectName || window.__POWERED_BY_QIANKUN__) {
-    parts.push(projectName);
-  }
-  return joinPath(...parts);
-}
-export function getPathPrefixOfProject(options?: {includeProjectName?: boolean; prefix?: string}) {
-  return getUrlPrefixOfProject(options);
+  const pathPrefix = getPathPrefixOfApp(appInfo.entryName, options);
+  return {appInfo, pathPrefix};
 }
 
 interface FileInfo {
   fileName: string;
   pathname: string;
-}
-function getStaticFileHref(pathname: string) {
-  let publicPath = getPublicPath();
-  if (!publicPath) {
-    return pathname;
-  }
-  if (pathname.startsWith('/')) {
-    pathname = pathname.substring(1);
-  }
-  if (publicPath.endsWith('/')) {
-    publicPath = publicPath.substring(0, publicPath.length - 1);
-  }
-  return `${publicPath}/${pathname}`;
 }
 
 export function getHtmlFileList(appInfo?: AppInfo): FileInfo[][] {
@@ -124,9 +119,7 @@ export function getHtmlFileList(appInfo?: AppInfo): FileInfo[][] {
       .map<FileInfo>(filepath => {
         return {
           fileName: filepath,
-          pathname: getStaticFileHref(
-            ['', ...[...to.split('/'), ...filepath.split('/')].filter(it => it)].join('/')
-          ),
+          pathname: joinPath(to, filepath),
         };
       });
   });
