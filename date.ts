@@ -1,4 +1,4 @@
-import {getPlatformInfo} from './runtime';
+// import {getPlatformInfo} from './runtime';
 import {isString, isNumber} from './service';
 
 /**
@@ -7,11 +7,10 @@ import {isString, isNumber} from './service';
  * yyyy-MM-ddThh:mm:ss.SSS
  */
 export function parseDateString(val: string): Date {
-  if (getPlatformInfo().safari === true) {
-    /** It is just for compatible of safari, will lose ms precision after this convert. */
-    val = val.replace(/[-T]/g, m => (m === '-' ? '/' : ' ')).replace(/\.\d+/, '');
-  }
-  // console.log('date', val, valFixed);
+  // if (getPlatformInfo().safari === true) {
+  //   /** It is just for compatible of safari, will lose ms precision after this convert. */
+  //   val = val.replace(/[-T]/g, m => (m === '-' ? '/' : ' ')).replace(/\.\d+/, '');
+  // }
   return new Date(val);
 }
 export function toDate(date: string | number | Date): Date {

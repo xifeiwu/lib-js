@@ -469,3 +469,24 @@ export const getTextWidth: {
   const metrics = context.measureText(text);
   return metrics.width;
 };
+
+/** 获取解析后的queryString */
+export function getQuery(key: string): Array<string> | string | undefined;
+export function getQuery(key: string, oneValue: boolean, search?: string): string | undefined;
+export function getQuery(): {
+  [key: string]: Array<string> | string;
+};
+export function getQuery(key?: string, oneValue?: boolean, search?: string) {
+  if (typeof location === 'undefined') {
+    return undefined;
+  }
+
+  const query = decodeQueryString(search || location.search);
+  if (key) {
+    if (Array.isArray(query[key]) && oneValue) {
+      return query[key][0];
+    }
+    return query[key] ? query[key] : undefined;
+  }
+  return query;
+}
