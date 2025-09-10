@@ -49,7 +49,6 @@ interface MergeOptions {
 }
 
 /**
- *
  * @param options
  * @returns
  */
@@ -89,7 +88,13 @@ export function customDeepMerge(options?: MergeOptions): DeepMerge {
     const combineValue = (preValue: any, value: any) => {
       if (isDate(value)) {
         return new Date(value.getTime());
-      } else if (isRegExp(value) || isFormData(value) || isFunction(value) || null) {
+      } else if (
+        isRegExp(value) ||
+        isFormData(value) ||
+        isFunction(value) ||
+        value === null ||
+        value === undefined
+      ) {
         return value;
       } else {
         const preValueType = getValueType(preValue);
@@ -122,8 +127,9 @@ export function customDeepMerge(options?: MergeOptions): DeepMerge {
             } else {
               return [preValue, value];
             }
+          } else {
+            return value;
           }
-          return value;
         }
         /** undefined can not override previous value by default */
       }
