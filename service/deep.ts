@@ -20,8 +20,6 @@ import {
   isRegExp,
 } from './base';
 
-// export function deepMerge(...sources: any[]): any;
-export const deepMerge: DeepMerge = customDeepMerge();
 interface DeepMerge {
   <T, U>(source1: T, source2: U): T & U;
   <T, U, V>(source1: T, source2: U, source3: V): T & U & V;
@@ -143,6 +141,11 @@ export function customDeepMerge(options?: MergeOptions): DeepMerge {
     return result;
   };
 }
+
+export const deepMerge: DeepMerge = customDeepMerge();
+export const deepMergeByConcat: DeepMerge = customDeepMerge({
+  conflictSolution: {array: 'concat', primitive: 'concat'},
+});
 
 /** deep clone value with any type  */
 export function deepClone<T = any>(origin: T): T {
