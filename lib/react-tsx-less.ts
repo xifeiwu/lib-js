@@ -85,6 +85,7 @@ export function getAppInfoByUrl(options?: GetProjectPathPrefixOptions) {
   const appInfos = getApps();
   const projectPrefix = getPathPrefixOfProject(options);
   const {pathname} = location;
+  /** match long pathname first */
   const sortedAppInfos = [...appInfos];
   const appInfo = sortedAppInfos
     .sort((pre, next) => next.entryName.length - pre.entryName.length)
