@@ -15,7 +15,7 @@ export function matchFilter(filter: FilterItem, value: string | number | object)
   }
   return matched;
 }
-export function matchFilters(filters: Array<FilterItem>, value: string | number) {
+export function matchFilters(filters: Array<FilterItem>, value: string | number | object) {
   let matched = false;
   for (const filter of filters) {
     matched = matchFilter(filter, value);
