@@ -2,7 +2,7 @@
  * Used to work together with tool react-tsx-less
  * This file contains utility functions used on frontend build by react-tsx-less
  */
-import {AppInfo, ProjectInfo, StaticInfo} from '../external';
+import {AppInfo, ProjectInfo, StaticFileInfoFe, StaticInfo} from '../external';
 import {joinPath} from '../service';
 
 declare global {
@@ -133,9 +133,26 @@ export function getStaticInfoListOfProject(projectInfo: ProjectInfo): StaticInfo
     .flat();
   return infoList;
 }
+export function getStaticInfoMap(projectInfo: ProjectInfo): Record<string, StaticInfo> {
+  const {staticInfoList = [], apps = []} = projectInfo;
+  const result: Record<string, StaticInfo> = {};
+  const pushToResult = (staticInfoList: StaticInfo[], keyPrefix: string) => {
+    for (const it of staticInfoList) {
+      const {to} = it;
+      const key = keyPrefix ? `[${keyPrefix}]` : '' + to.replaceAll('/', '-');
+      result[key] = it;
+    }
+  };
+  pushToResult(staticInfoList, '');
+  apps.forEach(it => {
+    pushToResult(it.staticInfoList ?? [], it.entryName);
+  });
+  return result;
+}
 
 /**
  * A map from target file to source file(s).
+ * Mainly used to check whether there are multiple source build to the same distro file
  */
 export function getStaticFileMap(staticFiles: StaticInfo[], originValue?: Record<string, string | string[]>) {
   const fileMap: Record<string, string | string[]> = {...(originValue ?? {})};
@@ -157,33 +174,35 @@ export function getStaticFileMap(staticFiles: StaticInfo[], originValue?: Record
   return fileMap;
 }
 
-export function getListItems(fileMap: Record<string, string | string[]>, options?: {htmlFirst?: boolean}) {
-  const fileList = Object.entries(fileMap).map<{
-    toFile: string;
-    fromFile: string;
-  }>(it => {
-    const [toFile, fromFile] = it;
-    return {
-      toFile,
-      fromFile: Array.isArray(fromFile) ? fromFile[0] : fromFile,
-    };
-  });
-  if (options?.htmlFirst) {
-    fileList.sort((pre, next) => {
-      const i1 = pre.toFile.endsWith('.html') ? 0 : 1;
-      const i2 = next.toFile.endsWith('.html') ? 0 : 1;
+/**
+ * convert StaticInfo to item list for front-end render
+ */
+export function toFeStaticInfoList(
+  staticInfo: StaticInfo,
+  options?: {htmlFirst?: boolean; pathPrefix?: string}
+): StaticFileInfoFe[] {
+  const {htmlFirst, pathPrefix = '/'} = options ?? {};
+  const {from, to, files: originFiles} = staticInfo;
+  const files = [...originFiles];
+  if (htmlFirst) {
+    files.sort((pre, next) => {
+      const i1 = pre.endsWith('.html') ? 0 : 1;
+      const i2 = next.endsWith('.html') ? 0 : 1;
       return i1 - i2;
     });
   }
-  const infoList = fileList.map(it => {
-    const {toFile, fromFile} = it;
+  const result = files.map(it => {
+    const toFile = joinPath(to, it);
+    const fromFile = joinPath(from, it);
+    // const {toFile, fromFile} = it;
     return {
       text: toFile,
-      href: '/' + toFile,
+      href: joinPath(pathPrefix, toFile),
       attrs: {
         source: fromFile,
       },
+      file: it,
     };
   });
-  return infoList;
+  return result;
 }
