@@ -41,11 +41,12 @@ export function getProjectInfo() {
   return window.projectInfo;
 }
 
-export function getApps() {
-  return window.projectInfo?.apps;
+function getApps() {
+  return window.projectInfo?.apps ?? [];
 }
 
 /**
+ * @deprecated by getAppInfoByUrl
  * @param entryName for single app, entryName is no need to paas
  * @returns
  */
@@ -63,6 +64,7 @@ export function getUrlPrefixOfApp(entryName: string, options?: GetProjectPathPre
     throw new Error(`appEntry not exist in groupInfo: ${entryName}`);
   }
   const basename = joinPath(getPathPrefixOfProject(options), entryName);
+  // should remove last slash
   if (basename.endsWith('/')) {
     return basename.substring(0, basename.length - 1);
   }
@@ -139,22 +141,6 @@ export function getStaticInfoListOfProject(projectInfo: ProjectInfo): Array<Stat
   }
   return result;
 }
-// export function getStaticInfoMap(projectInfo: ProjectInfo): Record<string, StaticInfo> {
-//   const {staticInfoList = [], apps = []} = projectInfo;
-//   const result: Record<string, StaticInfo> = {};
-//   const pushToResult = (staticInfoList: StaticInfo[], keyPrefix: string) => {
-//     for (const it of staticInfoList) {
-//       const {to} = it;
-//       const key = keyPrefix ? `[${keyPrefix}]` : '' + to.replaceAll('/', '-');
-//       result[key] = it;
-//     }
-//   };
-//   pushToResult(staticInfoList, '');
-//   apps.forEach(it => {
-//     pushToResult(it.staticInfoList ?? [], it.entryName);
-//   });
-//   return result;
-// }
 
 /**
  * A map from target file to source file(s).
