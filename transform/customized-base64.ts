@@ -121,3 +121,27 @@ export function from64To16(str: string) {
   }
   return res;
 }
+
+export function toBase64Url(str: string) {
+  // UTF-8 → bytes
+  const bytes = new TextEncoder().encode(str);
+  // bytes → base64
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  const base64 = btoa(binary);
+  // base64 → base64url (URL-safe, no padding)
+  return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+export function fromBase64Url(b64url: string) {
+  // base64url → base64
+  let base64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+  // re-pad to length % 4 === 0
+  base64 += '==='.slice((base64.length + 3) % 4);
+  // base64 → bytes
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  // bytes → UTF-8 string
+  return new TextDecoder().decode(bytes);
+}

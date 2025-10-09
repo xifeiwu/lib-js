@@ -126,29 +126,35 @@ export function getHtmlFileList(appInfo?: AppInfo): FileInfo[][] {
   });
 }
 
-export function getStaticInfoListOfProject(projectInfo: ProjectInfo): StaticInfo[] {
-  const {staticInfoList, apps = []} = projectInfo;
-  const infoList = [staticInfoList, ...apps.map(it => it.staticInfoList)]
-    .filter(it => Array.isArray(it))
-    .flat();
-  return infoList;
-}
-export function getStaticInfoMap(projectInfo: ProjectInfo): Record<string, StaticInfo> {
+export function getStaticInfoListOfProject(projectInfo: ProjectInfo): Array<StaticInfo & {app?: AppInfo}> {
   const {staticInfoList = [], apps = []} = projectInfo;
-  const result: Record<string, StaticInfo> = {};
-  const pushToResult = (staticInfoList: StaticInfo[], keyPrefix: string) => {
-    for (const it of staticInfoList) {
-      const {to} = it;
-      const key = keyPrefix ? `[${keyPrefix}]` : '' + to.replaceAll('/', '-');
-      result[key] = it;
+  const result: Array<StaticInfo & {app?: AppInfo}> = [...staticInfoList];
+  for (const app of apps) {
+    for (const info of app.staticInfoList ?? []) {
+      result.push({
+        ...info,
+        app,
+      });
     }
-  };
-  pushToResult(staticInfoList, '');
-  apps.forEach(it => {
-    pushToResult(it.staticInfoList ?? [], it.entryName);
-  });
+  }
   return result;
 }
+// export function getStaticInfoMap(projectInfo: ProjectInfo): Record<string, StaticInfo> {
+//   const {staticInfoList = [], apps = []} = projectInfo;
+//   const result: Record<string, StaticInfo> = {};
+//   const pushToResult = (staticInfoList: StaticInfo[], keyPrefix: string) => {
+//     for (const it of staticInfoList) {
+//       const {to} = it;
+//       const key = keyPrefix ? `[${keyPrefix}]` : '' + to.replaceAll('/', '-');
+//       result[key] = it;
+//     }
+//   };
+//   pushToResult(staticInfoList, '');
+//   apps.forEach(it => {
+//     pushToResult(it.staticInfoList ?? [], it.entryName);
+//   });
+//   return result;
+// }
 
 /**
  * A map from target file to source file(s).
