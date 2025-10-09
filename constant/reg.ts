@@ -28,8 +28,14 @@ export const REG_HTTP_HEADER = /^ *([^:]*): *(.*)(?:\r\n)?$/i;
 
 export const REG_BASE64 = new RegExp(`[${LETTERS_BASE64}]+`);
 
+/**
+ * start of filter require context
+ */
 // /^.\/[^/]+(?<!entry).tsx$/
 export const REG_STR_TSX_FILE_WITHOUT_ENTRY = `^\\./[^/]+(?<!entry)\\.tsx$`;
-
 // /^.\/[^/]+\/entry.tsx$/
 export const REG_STR_SUB_FOLDER_ENTRY_TSX = `^\\./[^/]+\/entry\\.tsx$`;
+export const REG_CURRENT_LEVEL_TSX_FILE = /(^\.\/[^/]+(?<!entry|ignore)\.tsx$|^\.\/[^/]+\/entry\.tsx$)/;
+/**
+ * end of filter require context
+ */
