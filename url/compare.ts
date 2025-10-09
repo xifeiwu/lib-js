@@ -92,3 +92,57 @@ export function isSameRequest(
   }
   return true;
 }
+
+/**
+ * Get and return diff of two url target
+ * Please take care the case origin contains pathname, like:
+ * {
+ *   origin: http://127.0.0.1,
+ *   pathname: '/api/list',
+ * }
+ * vs.
+ * {
+ *   origin: http://elif.site/path-prefx,
+ *   pathname: '/api/list',
+ * }
+ * if ignore origin, there will be no diff between them
+ * @param compareOptions
+ * @returns the content of diff other than boolean vlaue to transfer more info to caller
+ */
+export function diffUrlTarget(url1: UrlFormat, url2?: UrlFormat, compareOptions?: UrlTargetCompareOptions) {
+  if (url2 === undefined) {
+    return false;
+  }
+  function normalizeUrl(url: UrlFormat) {
+    if (isString(url) || url instanceof URL) {
+      return toNormalizedUrlProps(url);
+    }
+    return url;
+  }
+  const diff: Record<string, any> = {};
+  const {ignoreOrigin, queryCompare} = compareOptions ?? {};
+  const url1Props = normalizeUrl(url1);
+  const url2Props = normalizeUrl(url2);
+  /** Should compare hash or not? */
+  if (url1Props.pathname !== url2Props.pathname) {
+    diff['pathname'] = [url1Props.pathname, url2Props.pathname];
+    return diff;
+  }
+  if (!ignoreOrigin && url1Props.origin !== url2Props.origin) {
+    diff['origin'] = [url1Props.origin, url2Props.origin];
+    return diff;
+  }
+  const query1 = unifyNull(url1Props.query);
+  const query2 = unifyNull(url2Props.query);
+  if ((Number(!!query1) ^ Number(!!query2)) === 1) {
+    diff['query'] = [query1, query2];
+    return diff;
+  }
+  if (query1 && query2) {
+    if (!deepEqual(convertQuery(query1), convertQuery(query2), queryCompare)) {
+      diff['query'] = [query1, query2];
+      return diff;
+    }
+  }
+  return false;
+}
