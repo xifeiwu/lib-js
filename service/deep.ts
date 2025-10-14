@@ -74,10 +74,10 @@ export function customDeepMerge(options?: MergeOptions): DeepMerge {
   ) {
     /** Only object is mergeable */
     const filteredArgs = args.filter(it => isObject(it));
-    const [firstArg] = filteredArgs;
     if (filteredArgs.length === 0) {
       return undefined;
     }
+    const [firstArg] = filteredArgs;
     if (!isObject(firstArg)) {
       return firstArg;
     }
