@@ -23,10 +23,20 @@ export function toDate(date: string | number | Date): Date {
   }
   return date;
 }
+
+function getTimeZone() {
+  const tzOffset = -new Date().getTimezoneOffset();
+  const sign = tzOffset >= 0 ? '+' : '-';
+  const pad = n => String(Math.floor(Math.abs(n))).padStart(2, '0');
+  const offsetHours = pad(tzOffset / 60);
+  const offsetMinutes = pad(tzOffset % 60);
+  const tzStr = sign + offsetHours + ':' + offsetMinutes;
+  return tzStr;
+}
 /**
  * transfer to formated date string
  * @date timestamp of date
- * @fmt the format of result, such as yyyy-MM-dd hh:mm:ss.SSS, yyyy-MM-ddThh:mm:ss
+ * @fmt the format of result, such as yyyy-MM-dd hh:mm:ss.SSS, yyyy-MM-ddThh:mm:ssz
  */
 export function formatDate(date: string | number | Date | null, fmt: string) {
   if (!date) {
@@ -52,6 +62,9 @@ export function formatDate(date: string | number | Date | null, fmt: string) {
   if (/(y+)/.test(fmt)) {
     fmt = fmt.replace(RegExp.$1, (date.getFullYear() + '').substr(4 - RegExp.$1.length));
   }
+  if (/(z)$/.test(fmt)) {
+    fmt = fmt.replace(RegExp.$1, getTimeZone());
+  }
   for (const k in o) {
     if (new RegExp('(' + k + ')').test(fmt)) {
       fmt = fmt.replace(
@@ -60,13 +73,7 @@ export function formatDate(date: string | number | Date | null, fmt: string) {
       );
     }
   }
-  const tzOffset = -date.getTimezoneOffset();
-  const sign = tzOffset >= 0 ? '+' : '-';
-  const pad = n => String(Math.floor(Math.abs(n))).padStart(2, '0');
-  const offsetHours = pad(tzOffset / 60);
-  const offsetMinutes = pad(tzOffset % 60);
-  const tzStr = sign + offsetHours + ':' + offsetMinutes;
-  return fmt + tzStr;
+  return fmt;
 }
 
 export function getDateWithFormat(fmt: string, date?: string | number | Date) {
