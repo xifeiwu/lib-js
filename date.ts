@@ -76,7 +76,16 @@ export function formatDate(date: string | number | Date | null, fmt: string) {
   return fmt;
 }
 
+/**
+ * @deprecated by getDtStrInFormat for more better function expression
+ * @param fmt
+ * @param date
+ * @returns
+ */
 export function getDateWithFormat(fmt: string, date?: string | number | Date) {
+  return formatDate(date ?? new Date(), fmt);
+}
+export function getDtStrInFormat(fmt: string, date?: string | number | Date) {
   return formatDate(date ?? new Date(), fmt);
 }
 
