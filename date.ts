@@ -85,8 +85,8 @@ export function formatDate(date: string | number | Date | null, fmt: string) {
 export function getDateWithFormat(fmt: string, date?: string | number | Date) {
   return formatDate(date ?? new Date(), fmt);
 }
-export function getDtStrInFormat(fmt: string, date?: string | number | Date) {
-  return formatDate(date ?? new Date(), fmt);
+export function getDtStrInFormat(fmt?: string, date?: string | number | Date) {
+  return formatDate(date ?? new Date(), fmt ?? 'yyyy-MM-ddThh:mm:ssz');
 }
 
 export function getDate(d: Date | number | string): Date {
