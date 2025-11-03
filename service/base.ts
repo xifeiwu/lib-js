@@ -297,7 +297,8 @@ export function overrideObj(to: {[key: string]: any}, from: {[key: string]: any}
 }
 
 /*
- * frequency control
+ * debounce 防抖：等“安静”一段时间再执行（收敛到一次）。
+ * throttle 节流：按固定间隔执行（限频），不等完全停止。
  * @param fn {function}  the function to be called
  * @param delay  {number}    time delay to run the function
  * @param immediate  {bool} run on setTimeout or not
@@ -307,7 +308,7 @@ export function overrideObj(to: {[key: string]: any}, from: {[key: string]: any}
 export function throttle<T extends (...args: any[]) => void>(
   fn: T,
   delay: number,
-  immediate: boolean,
+  immediate?: boolean,
   _debounce?: boolean
 ): T {
   // 当前时间
