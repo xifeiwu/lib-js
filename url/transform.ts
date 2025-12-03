@@ -77,7 +77,7 @@ export function applyPathnameParams(pathname: string, pathnameParams?: UrlProps[
     return pathname;
   }
   // Support three format: /:param, /{param}, /${param}
-  const reg = new RegExp('/\\$?{([^}]*)}|/:([^/]*)');
+  const reg = new RegExp('/\\$?{([^}]*)}|/:([^/]*)', 'g');
   const replacer = (_match: string, p1: string, p2: string) => {
     const p = p1 ? p1 : p2 ? p2 : '';
     // if (!Object.prototype.hasOwnProperty.call(pathnameParams, p)) {
@@ -85,8 +85,9 @@ export function applyPathnameParams(pathname: string, pathnameParams?: UrlProps[
     // }
     if (Object.prototype.hasOwnProperty.call(pathnameParams, p)) {
       return '/' + pathnameParams[p];
+    } else {
+      return '';
     }
-    return _match;
   };
   return pathname.replace(reg, replacer);
 }
