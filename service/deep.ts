@@ -52,7 +52,7 @@ interface MergeOptions {
  */
 export function customDeepMerge(options?: MergeOptions): DeepMerge {
   const {
-    conflictSolution: {array: arraySolution = 'concat', primitive: primitiveSolution = 'override'} = {},
+    conflictSolution: {array: arraySolution = 'override', primitive: primitiveSolution = 'override'} = {},
     undefinedAsPrimitive,
   } = options ?? {};
   function getValueType(value: any): ValueType {
