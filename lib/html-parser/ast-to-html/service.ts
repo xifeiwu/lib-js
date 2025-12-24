@@ -1,7 +1,8 @@
 import {AstAOptions, AstElement, AstType, CreateAstElementNodeOptions, HtmlTemplateOptions} from '../types';
 
 export function createA(config: AstAOptions, parent?: AstElement) {
-  const {href = '', text = '', attrs = {}} = config;
+  const {href = '', attrs = {}} = config;
+  const text = config.text ?? href ?? '';
   const ast: AstElement = {
     type: AstType.ELEMENT_NODE,
     tag: 'a',
