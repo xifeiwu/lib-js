@@ -1,15 +1,29 @@
 import {ast2html} from '../transfer';
-import {AstAOptions, HtmlTemplateOptions} from '../types';
-import {createA, createLi, createUl, toHtmlUsingTemplate} from './service';
+import {AOptions, AstElement, HtmlTemplateOptions} from '../types';
+import {createA, createLi, createSpan, createUl, toHtmlUsingTemplate} from './service';
 
-export function listAUsingUl(config: {infoList: AstAOptions[]; htmlTemplate?: HtmlTemplateOptions}) {
+export function listAUsingUl(config: {infoList: AOptions[]; htmlTemplate?: HtmlTemplateOptions}) {
   const {infoList = [], htmlTemplate} = config;
   const body = createUl({
     children: infoList
-      .map(it => createA(it))
+      .map(it => {
+        const {desc} = it;
+        const results: AstElement[] = [createA(it)];
+        if (desc) {
+          results.push(
+            createSpan({
+              text: ' (' + desc + ')',
+              style: {
+                color: 'gray',
+              },
+            })
+          );
+        }
+        return results;
+      })
       .map(it =>
         createLi({
-          children: [it],
+          children: it,
         })
       ),
   });

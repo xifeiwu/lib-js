@@ -1,6 +1,31 @@
-import {AstAOptions, AstElement, AstType, CreateAstElementNodeOptions, HtmlTemplateOptions} from '../types';
+import {camel2hyphen} from '../../../transform';
+import {
+  AOptions,
+  AstElement,
+  AstType,
+  CreateAstElementNodeOptions,
+  HtmlTemplateOptions,
+  SpanOptions,
+} from '../types';
 
-export function createA(config: AstAOptions, parent?: AstElement) {
+function stringifyStyle(style: Partial<CSSStyleDeclaration>) {
+  style = style ?? {};
+  if (Object.keys(style).length === 0) {
+    return undefined;
+  }
+  const props = {};
+  for (const [key, value] of Object.entries(style)) {
+    props[camel2hyphen(key)] = value;
+  }
+  const result = Object.entries(props)
+    .map(([key, value]) => {
+      return key + ': ' + value;
+    })
+    .join('; ');
+  return result;
+}
+
+export function createA(config: AOptions, parent?: AstElement) {
   const {href = '', attrs = {}} = config;
   const text = config.text ?? href ?? '';
   const ast: AstElement = {
@@ -14,7 +39,27 @@ export function createA(config: AstAOptions, parent?: AstElement) {
       {
         type: AstType.TEXT_NODE,
         text,
-        parent,
+        // parent,
+      },
+    ],
+  };
+  return ast;
+}
+
+export function createSpan(config: SpanOptions) {
+  const {text, style, attrs = {}} = config;
+  const styleStr = stringifyStyle(style);
+  if (styleStr) {
+    attrs.style = styleStr;
+  }
+  const ast: AstElement = {
+    type: AstType.ELEMENT_NODE,
+    tag: 'span',
+    attrs,
+    children: [
+      {
+        type: AstType.TEXT_NODE,
+        text,
       },
     ],
   };
