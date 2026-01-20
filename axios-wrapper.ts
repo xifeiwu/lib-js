@@ -11,7 +11,7 @@ export type GeneralRequestConfig<T> = Pick<
   T;
 
 /**
- * Change: remove axios dependency from lib/fe to avoid installing axios on every project that use this common lib.
+ * Change: remove axios dependency from lib/js to avoid installing axios on every project that use this common lib.
  * Here just describe modified type to handle pathnameParams which not existed in axios.
  * In order to use this type and logic, you need to import the following logic to your project's service layer.
  */
