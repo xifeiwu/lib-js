@@ -20,4 +20,10 @@ export interface DeepEqualConfig {
   maxPrintDepth?: number;
 }
 
-export type FilterItem = string | number | object | RegExp | ((value: any) => boolean);
+export type FilterItem =
+  | string
+  | number
+  | object
+  | RegExp
+  | Array<string | number | object>
+  | ((value: any) => boolean);

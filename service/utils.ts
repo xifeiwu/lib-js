@@ -6,6 +6,8 @@ export function matchFilter(filter: FilterItem, value: string | number | object)
   let matched = false;
   if (isString(filter) || isNumber(filter)) {
     matched = filter === value;
+  } else if (Array.isArray(filter)) {
+    matched = filter.includes(value);
   } else if (isPlainObject(value)) {
     matched = deepEqual(filter, value);
   } else if (isRegExp(filter)) {
@@ -42,7 +44,7 @@ export function set<
   P1 extends keyof T,
   P2 extends keyof T[P1],
   P3 extends keyof T[P1][P2],
-  P4 extends keyof T[P1][P2][P3]
+  P4 extends keyof T[P1][P2][P3],
 >(obj: T, params: [P1, P2, P3, P4], value: any): T;
 export function set<T extends object>(obj: T, params: Array<string | number>, value: any) {
   let current = obj;
@@ -80,7 +82,7 @@ export function get<
   P1 extends keyof T,
   P2 extends keyof T[P1],
   P3 extends keyof T[P1][P2],
-  P4 extends keyof T[P1][P2][P3]
+  P4 extends keyof T[P1][P2][P3],
 >(obj: T, params: [P1, P2, P3, P4], defaultValue: any): any;
 export function get<T extends object>(obj: T, params: Array<string | number>, defaultValue: any): any;
 export function get<T extends object>(obj: T, params: Array<string | number>, defaultValue: any) {
