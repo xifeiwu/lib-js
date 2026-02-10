@@ -8,19 +8,18 @@ export function assert(value: boolean) {
 }
 function assertDeepEqual(actual: unknown, expected: unknown, message?: string | Error) {
   const isEqual = deepEqual(actual, expected);
+  if (!isEqual) {
+    console.log(actual, expected);
+    throw new Error(`they are not deep equal`);
+  }
+}
+function notEqual(actual: unknown, expected: unknown, message?: string | Error) {
+  const isEqual = deepEqual(actual, expected);
   if (isEqual) {
-    return;
+    console.log(actual, expected);
+    throw new Error(`they are deep equal`);
   }
-  console.log(`Assertion Fail: `);
-  const p1IsObject = isPlainObject(actual);
-  const p2IsObject = isPlainObject(expected);
-  if (p1IsObject && p2IsObject) {
-    deepEqual(actual, expected, {debug: true});
-  } else {
-    console.log(`${actual} is not equal to ${expected}`);
-  }
-  const err = new Error();
-  throw err;
 }
 assert.equal = assertDeepEqual;
+assert.notEqual = notEqual;
 assert.deepEqual = assertDeepEqual;
