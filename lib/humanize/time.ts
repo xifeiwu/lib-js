@@ -41,8 +41,8 @@ export function date(format, timestamp?: Date | number) {
     timestamp === undefined
       ? new Date() // Not provided
       : timestamp instanceof Date
-      ? new Date(timestamp) // JS Date()
-      : new Date(timestamp * 1000); // UNIX timestamp (auto-convert to int)
+        ? new Date(timestamp) // JS Date()
+        : new Date(timestamp * 1000); // UNIX timestamp (auto-convert to int)
 
   const formatChr = /\\?([a-z])/gi;
   const formatChrCb = (t, s) => {
@@ -460,3 +460,27 @@ export const truncatewords = (str: string, numWords) => {
   }
   return words.slice(0, numWords).join(' ') + '…';
 };
+
+export function toDurationStr(durationMs: number) {
+  const ms = durationMs % 1000;
+  const results = [ms, 'ms'];
+  let remain = Math.floor(durationMs / 1000);
+  if (remain === 0) {
+    return results.join('');
+  }
+  const seconds = remain % 60;
+  results.unshift(seconds, 's');
+  remain = Math.floor(remain / 60);
+  if (remain === 0) {
+    return results.join('');
+  }
+  const minutes = remain % 60;
+  results.unshift(minutes, 'm');
+  remain = Math.floor(remain / 60);
+  if (remain === 0) {
+    return results.join('');
+  }
+  const hours = remain % 24;
+  results.unshift(hours, 'h');
+  return results.join('');
+}
