@@ -83,7 +83,7 @@ export function getDateWithFormat(fmt: string, date?: string | number | Date) {
   return formatDate(date ?? new Date(), fmt);
 }
 /**
- * @deprecated by toDtStr, as its parameter is more clear
+ * @deprecated by toDtStr, as its parameter is more clear: set fmt as first param is not a good practice
  */
 export function getDtStrInFormat(fmt?: string, date?: string | number | Date) {
   return formatDate(date ?? new Date(), fmt ?? 'yyyy-MM-ddThh:mm:ssz');
