@@ -15,6 +15,7 @@
 type SimpleType = string | number | boolean;
 export type UrlQuery = {[key: string]: SimpleType | Array<SimpleType>};
 /**
+ * @deprecated by definition in @types/common/http/url.ts
  * All independent parts of url in format of JSON.
  * The advantage of this type is each part of url described seperately and easy for handling and compare.
  */
