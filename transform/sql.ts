@@ -90,17 +90,18 @@ export function toUpdateSql(
 
 interface BulkConvertOptions extends ConvertOptions {
   /** Should include all keys */
-  propsModel: RecordProps;
+  defaultProps?: RecordProps;
 }
 export function toBulkInsertSql(
   tableName: string,
   propsList: Array<RecordProps>,
   options: BulkConvertOptions
 ) {
-  const {propsModel, ...restOptions} = options;
+  const {defaultProps = {}, ...restOptions} = options;
   let allKeys: string[];
   const valuesStr = propsList.map(props => {
-    const results = valueConvert(propsModel, {overrideProps: props, ...restOptions});
+    const mergedProps = {...defaultProps, ...props};
+    const results = valueConvert(mergedProps, restOptions);
     if (!allKeys) {
       allKeys = results.map(it => it[0]);
     }
