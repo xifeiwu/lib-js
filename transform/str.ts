@@ -38,7 +38,9 @@ export function hyphen2camel(str: string) {
 export function convertObjectToCjsExport(info: object) {
   const lines = Object.entries(info).map(([key, value]) => {
     const line = `module.exports.${key} = ${
-      isPlainObject(value) || Array.isArray(value) ? JSON.stringify(value) : value
+      isPlainObject(value) || Array.isArray(value) || typeof value === 'string'
+        ? JSON.stringify(value)
+        : value
     }`;
     return line;
   });
