@@ -43,6 +43,10 @@ export const PORT: {
     port: 3181,
     description: 'For a http server with basic logic, such as test api',
   },
+  httpMitmServer: {
+    port: 3191,
+    description: 'A mitm server that can intercept and modify request and response',
+  },
   /** End: for stable service used by myself */
 
   /** Start: for stable third-party service */
