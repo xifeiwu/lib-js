@@ -101,7 +101,13 @@ export function wordToByte(word: string | number, options?: Pick<IntWordOption, 
     return 0;
   }
   const lastChar = chars[chars.length - 1];
-  const index = units.slice(1).findIndex(it => lastChar.toUpperCase() === it);
+  const unitSuffixes = units.slice(1);
+  const index = unitSuffixes.findIndex(it => lastChar.toUpperCase() === it);
+  if (/[A-Za-z]/.test(lastChar) && index === -1) {
+    throw new Error(
+      `Invalid size unit "${lastChar}"; expected one of: ${unitSuffixes.join(', ')}`,
+    );
+  }
   const unit = index !== -1 ? index + 1 : 0;
   const value = parseFloat(chars.slice(0, -1).join(''));
   if (Number.isNaN(value)) {

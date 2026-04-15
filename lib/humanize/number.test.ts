@@ -60,4 +60,12 @@ export function testWordToByte() {
       expected: 1.5 * 1024 * 1024 * 1024,
     },
   ]);
+  let invalidUnitThrew = false;
+  try {
+    wordToByte('1X');
+  } catch (e) {
+    invalidUnitThrew = true;
+    assert(/Invalid size unit/.test(String((e as Error).message)));
+  }
+  assert(invalidUnitThrew);
 }
