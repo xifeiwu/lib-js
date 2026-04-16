@@ -1,5 +1,5 @@
 // import {getPlatformInfo} from './runtime';
-import {isString, isNumber} from './service';
+import {isString, isNumber} from '../service';
 
 /**
  * yyyy-MM-dd
@@ -126,4 +126,82 @@ export function toLocalISOString(date = new Date()) {
     ':' +
     offsetMinutes
   );
+}
+
+/**
+ * @deprecated by msToDuration
+ */
+export function toDurationStr(durationMs: number) {
+  return msToDuration(durationMs);
+}
+
+export function msToDuration(durationMs: number) {
+  const ms = durationMs % 1000;
+  const results = [ms, 'ms'];
+  let remain = Math.floor(durationMs / 1000);
+  if (remain === 0) {
+    return results.join('');
+  }
+  const seconds = remain % 60;
+  results.unshift(seconds, 's');
+  remain = Math.floor(remain / 60);
+  if (remain === 0) {
+    return results.join('');
+  }
+  const minutes = remain % 60;
+  results.unshift(minutes, 'm');
+  remain = Math.floor(remain / 60);
+  if (remain === 0) {
+    return results.join('');
+  }
+  const hours = remain % 24;
+  results.unshift(hours, 'h');
+  remain = Math.floor(remain / 24);
+  if (remain === 0) {
+    return results.join('');
+  }
+  results.unshift(remain, 'd');
+  return results.join('');
+}
+
+/**
+ * Parses a duration string produced by {@link msToDuration} (and the same
+ * `…d…h…m…s…ms` shape with omitted higher units). Sums all components.
+ *
+ * @throws If the string is empty or not a valid duration token sequence.
+ */
+export function durationToMs(str: string): number {
+  let i = 0;
+  let total = 0;
+  const len = str.length;
+  if (len === 0) {
+    throw new Error('durationToMs: empty string');
+  }
+  while (i < len) {
+    const numMatch = /^(\d+)/.exec(str.slice(i));
+    if (!numMatch) {
+      throw new Error(`durationToMs: expected number at index ${i} in ${JSON.stringify(str)}`);
+    }
+    const n = parseInt(numMatch[1], 10);
+    i += numMatch[1].length;
+    if (i + 1 < len && str.slice(i, i + 2) === 'ms') {
+      total += n;
+      i += 2;
+    } else if (i < len && str[i] === 'd') {
+      total += n * 86400000;
+      i += 1;
+    } else if (i < len && str[i] === 'h') {
+      total += n * 3600000;
+      i += 1;
+    } else if (i < len && str[i] === 'm') {
+      total += n * 60000;
+      i += 1;
+    } else if (i < len && str[i] === 's') {
+      total += n * 1000;
+      i += 1;
+    } else {
+      throw new Error(`durationToMs: expected unit (ms|d|h|m|s) at index ${i} in ${JSON.stringify(str)}`);
+    }
+  }
+  return total;
 }

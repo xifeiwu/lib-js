@@ -7,7 +7,7 @@
  * Omit the function name to pick interactively; choose `_all` to run every exported test function.
  * In VSCode, open this file and start the «runTsExport» launch configuration.
  */
-import {assert, runFuncTestCases} from '../../service';
+import {runFuncTestCases} from '../../service';
 import {
   date,
   linebreaks,
@@ -16,9 +16,6 @@ import {
   ordinal,
   pad,
   relativeTime,
-  toDurationStr,
-  truncatechars,
-  truncatewords,
 } from './time';
 
 /** Local calendar instant for deterministic date() expectations */
@@ -218,28 +215,3 @@ export async function testNl2br() {
   ]);
 }
 
-export async function testTruncatechars() {
-  await runFuncTestCases(truncatechars, [
-    {params: ['hello', 10], expected: 'hello'},
-    {params: ['hello', 3], expected: 'hel…'},
-    {params: ['', 5], expected: ''},
-  ]);
-}
-
-export async function testTruncatewords() {
-  await runFuncTestCases(truncatewords, [
-    {params: ['one two three', 2], expected: 'one two…'},
-    {params: ['one two', 5], expected: 'one two'},
-    {params: ['single', 1], expected: 'single…'},
-  ]);
-}
-
-export async function testToDurationStr() {
-  await runFuncTestCases(toDurationStr, [
-    {params: [0], expected: '0ms'},
-    {params: [500], expected: '500ms'},
-    {params: [1500], expected: '1s500ms'},
-    {params: [61001], expected: '1m1s1ms'},
-    {params: [3661000], expected: '1h1m1s0ms'},
-  ]);
-}

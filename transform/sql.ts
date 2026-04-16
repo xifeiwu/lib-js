@@ -1,4 +1,4 @@
-import {formatDate} from '../date';
+import {formatDate} from './date';
 import {isBoolean, isString} from '../service';
 
 type RecordProps = Record<string, string | number | boolean | Date | null>;

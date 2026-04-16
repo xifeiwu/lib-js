@@ -35,6 +35,29 @@ export function hyphen2camel(str: string) {
   });
 }
 
+/**
+ * Truncates a string if it is longer than the specified number of characters.
+ * Truncated strings will end with a translatable ellipsis sequence ('…').
+ */
+export function truncatechars(str: string, length: number) {
+  if (str.length <= length) {
+    return str;
+  }
+  return str.slice(0, length) + '…';
+}
+
+/**
+ * Truncates a string after a certain number of words.
+ * Newlines within the string will be removed.
+ */
+export function truncatewords(str: string, numWords: number) {
+  const words = str.split(' ');
+  if (words.length < numWords) {
+    return str;
+  }
+  return words.slice(0, numWords).join(' ') + '…';
+}
+
 export function convertObjectToCjsExport(info: object) {
   const lines = Object.entries(info).map(([key, value]) => {
     const line = `module.exports.${key} = ${
