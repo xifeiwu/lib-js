@@ -46,6 +46,11 @@ export async function testDurationToMs() {
   await runFuncTestCases(durationToMs, [
     {params: ['0ms'], expected: 0},
     {params: ['500ms'], expected: 500},
+    {params: ['+500ms'], expected: 500},
+    {params: ['-500ms'], expected: -500},
+    {params: ['-1h'], expected: -3600000},
+    {params: ['+1h'], expected: 3600000},
+    {params: ['-1h30m'], expected: -5400000},
     {params: ['1s500ms'], expected: 1500},
     {params: ['1m1s1ms'], expected: 61001},
     {params: ['1h1m1s0ms'], expected: 3661000},
@@ -62,4 +67,6 @@ export async function testDurationToMs() {
   assert.throws(() => durationToMs('1'));
   assert.throws(() => durationToMs('1x'));
   assert.throws(() => durationToMs('ms'));
+  assert.throws(() => durationToMs('+'));
+  assert.throws(() => durationToMs('-'));
 }

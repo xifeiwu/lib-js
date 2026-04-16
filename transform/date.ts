@@ -167,16 +167,27 @@ export function msToDuration(durationMs: number) {
 /**
  * Parses a duration string produced by {@link msToDuration} (and the same
  * `…d…h…m…s…ms` shape with omitted higher units). Sums all components.
+ * An optional leading `+` or `-` applies to the whole sum (e.g. `-1h30m`).
  *
  * @throws If the string is empty or not a valid duration token sequence.
  */
 export function durationToMs(str: string): number {
   let i = 0;
-  let total = 0;
+  let sign = 1;
   const len = str.length;
   if (len === 0) {
     throw new Error('durationToMs: empty string');
   }
+  if (str[0] === '-') {
+    sign = -1;
+    i = 1;
+  } else if (str[0] === '+') {
+    i = 1;
+  }
+  if (i >= len) {
+    throw new Error('durationToMs: expected duration after sign');
+  }
+  let total = 0;
   while (i < len) {
     const numMatch = /^(\d+)/.exec(str.slice(i));
     if (!numMatch) {
@@ -203,5 +214,5 @@ export function durationToMs(str: string): number {
       throw new Error(`durationToMs: expected unit (ms|d|h|m|s) at index ${i} in ${JSON.stringify(str)}`);
     }
   }
-  return total;
+  return sign * total;
 }
