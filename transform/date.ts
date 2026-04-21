@@ -89,6 +89,10 @@ export function getDtStrInFormat(fmt?: string, date?: string | number | Date) {
   return formatDate(date ?? new Date(), fmt ?? 'yyyy-MM-ddThh:mm:ssz');
 }
 
+/**
+ * @deprecated by toDtStr as its param is more flexible
+ * especially when you don't want to specify the format
+ */
 export function formatDt(fmt?: string, date?: string | number | Date) {
   return formatDate(date ?? new Date(), fmt ?? 'yyyy-MM-ddThh:mm:ss.SSSz');
 }
