@@ -7,7 +7,6 @@ export * from './cookie';
 export * from './axios-wrapper';
 export * from './types/common';
 export * from './lib/humanize';
-export * from './lib/pickle';
 export * from './lib/html-parser';
 export * from './transform';
-export * from './utils'
+export * from './utils';

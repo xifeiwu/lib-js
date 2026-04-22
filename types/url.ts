@@ -26,7 +26,7 @@ export interface UrlProps extends Partial<Pick<URL, 'href' | 'pathname' | 'hash'
    * url will be used first than other properties
    */
   url?: string;
-  /** Not use URL['origin'] as it is readonly */
+  /** origin can contain part of pathname */
   origin?: string;
   query?: UrlQuery;
   /**
