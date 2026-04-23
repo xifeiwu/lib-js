@@ -1,15 +1,38 @@
-import {UrlProps, NormalizedUrlProps, UrlFormat} from '../types';
+import {NormalizedUrlProps, UrlFormat} from '../types';
+import type {UrlProps} from '../external';
 import {customDeepMerge, isObject, isPlainObject, isString} from '../service';
 
+const DEFUALT_ORIGIN = 'http://undefined';
+
 /**
- * @deprecated by concatPath
- *
- * @param args Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
- * @returns
+ * Replace params on pathname:
+ * '/v1.0/{groupId}/memeber/{useId}'
+ * or
+ * '/v1.0/:groupId/memeber/:useId'
  */
-export function normalizeUrl(...args: string[]) {
-  return concatPath(...args);
+export function applyPathnameParams(pathname: string, pathnameParams?: UrlProps['pathnameParams']) {
+  if (!isString(pathname)) {
+    return '';
+  }
+  if (!pathnameParams || !isPlainObject(pathnameParams)) {
+    return pathname;
+  }
+  // Support three format: /:param, /{param}, /${param}
+  const reg = new RegExp('/\\$?{([^}]*)}|/:([^/]*)', 'g');
+  const replacer = (_match: string, p1: string, p2: string) => {
+    const p = p1 ? p1 : p2 ? p2 : '';
+    // if (!Object.prototype.hasOwnProperty.call(pathnameParams, p)) {
+    //   throw new Error(`${p} is not found in params`);
+    // }
+    if (Object.prototype.hasOwnProperty.call(pathnameParams, p)) {
+      return '/' + pathnameParams[p];
+    } else {
+      return '';
+    }
+  };
+  return pathname.replace(reg, replacer);
 }
+
 /**
  * Concat all parts of url, preserve the first / and last /
  * @param pathList Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
@@ -43,6 +66,47 @@ export function concatPath(...pathList: string[]) {
   ].join('');
 }
 
+/**
+ * @deprecated by concatPath
+ *
+ * @param args Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
+ * @returns
+ */
+export function normalizeUrl(...args: string[]) {
+  return concatPath(...args);
+}
+
+/**
+ * Convert UrlProps to href string(make not contain origin)
+ * for the params used for fetch or http.request, href string is more flexible than URL instance or UrlProps:
+ * for URL, origin is must to have, but when client request to its original domain the origin is not needed.
+ * for UrlProps, fetch and http.request may have different definitions.
+ */
+export function urlPropsToHref(props: Partial<UrlProps>) {
+  const {href, origin, pathname, query, hash, pathnameParams} = props;
+  if (href) {
+    return href;
+  }
+  let combinedPathname = pathname;
+  if (pathnameParams) {
+    combinedPathname = applyPathnameParams(pathname, pathnameParams);
+  }
+  // hash should be placed at the end of the href
+  const combinedHref = `${concatPath(origin, combinedPathname)}${encodeQueryString(query, false)}${hash ?? ''}`;
+  return combinedHref;
+}
+export function urlPropsToUrlInst(props: Partial<UrlProps>, options?: {setDefaultOrigin?: boolean}) {
+  const {setDefaultOrigin} = options ?? {};
+  const href = urlPropsToHref(props);
+  return new URL(href, setDefaultOrigin ? DEFUALT_ORIGIN : undefined);
+}
+
+/**
+ * @deprecated by concatPath
+ * @param origin
+ * @param pathname
+ * @returns
+ */
 export function concatOriginWithPathname(origin: string, pathname: string) {
   if (!isString(origin)) {
     if (originReg.test(pathname)) {
@@ -63,64 +127,22 @@ export function concatOriginWithPathname(origin: string, pathname: string) {
   }
   return origin + pathname;
 }
-/**
- * Replace params on pathname:
- * '/v1.0/{groupId}/memeber/{useId}'
- * or
- * '/v1.0/:groupId/memeber/:useId'
- */
-export function applyPathnameParams(pathname: string, pathnameParams?: UrlProps['pathnameParams']) {
-  if (!isString(pathname)) {
-    return '';
-  }
-  if (!pathnameParams || !isPlainObject(pathnameParams)) {
-    return pathname;
-  }
-  // Support three format: /:param, /{param}, /${param}
-  const reg = new RegExp('/\\$?{([^}]*)}|/:([^/]*)', 'g');
-  const replacer = (_match: string, p1: string, p2: string) => {
-    const p = p1 ? p1 : p2 ? p2 : '';
-    // if (!Object.prototype.hasOwnProperty.call(pathnameParams, p)) {
-    //   throw new Error(`${p} is not found in params`);
-    // }
-    if (Object.prototype.hasOwnProperty.call(pathnameParams, p)) {
-      return '/' + pathnameParams[p];
-    } else {
-      return '';
-    }
-  };
-  return pathname.replace(reg, replacer);
-}
 
-const defaultOrigin = 'http://undefine';
 /** string is in format of origin or href */
 const originReg = /^[\w]+:\/\/[\w\.]+/;
 
-/**
- * Convert query value to array for easy value concat(in format of array)
- * @param query
- */
-function convertQueryValueToArray(query: UrlProps['query']) {
-  if (!isObject(query)) {
-    return query;
-  }
-  return Object.entries(query).reduce<UrlProps['query']>((sum, [key, value]) => {
-    return {
-      ...sum,
-      [key]: Array.isArray(value) ? value : [value],
-    };
-  }, {});
-}
-
 export function getUrlPropsFromConfig<T extends UrlProps>(props: T) {
-  const {href, origin, pathname, pathnameParams, query, hash, url, ...restProps} = props;
+  const {href, origin, pathname, pathnameParams, query, hash, ...restProps} = props;
   return {
-    urlProps: {href, origin, pathname, pathnameParams, query, hash, url},
+    urlProps: {href, origin, pathname, pathnameParams, query, hash},
     restProps,
   };
 }
 
+const deepMerge = customDeepMerge({conflictSolution: {array: 'concat'}});
+
 /**
+ * @deprecated too complex, use urlPropsToHref or urlPropsToUrlInst instead
  * All kinds of convert:
  * normalizeUrlProps: UrlProps -> NormalizedUrlProps
  * urlPropsToHref: UrlProps -> NormalizedUrlProps -> href
@@ -128,37 +150,37 @@ export function getUrlPropsFromConfig<T extends UrlProps>(props: T) {
  * urlInstanceToProps: urlInstance -> NormalizedUrlProps
  * toNormalizedUrlProps
  */
-const deepMerge = customDeepMerge({conflictSolution: {array: 'concat'}});
 /**
+ * @deprecated by toHref
  * Pass url props or any combination, and return a NormalizedUrlProps
  * @param props
  * @returns
  */
 export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps {
-  let {origin, href, url, pathname, pathnameParams, query, hash} = props;
+  let {origin, href, pathname, pathnameParams, query, hash} = props;
   /**
    * Treat url as:
    * 1. stands for whole href if href is undefined, means Uniform Resource Identifier
    * 2. href without origin: pathname + query + bash, the same as header part of http protocol
    */
-  if (url !== undefined) {
-    if (href === undefined) {
-      if (origin === undefined) {
-        if (originReg.test(url)) {
-          /** as whole href */
-          href = url;
-        } else if (pathname === undefined) {
-          /** as pathname + query + bash */
-          pathname = url;
-        }
-      } else {
-        if (!originReg.test(url)) {
-          /** as pathname + query + bash */
-          href = concatOriginWithPathname(origin, url);
-        }
-      }
-    }
-  }
+  // if (url !== undefined) {
+  //   if (href === undefined) {
+  //     if (origin === undefined) {
+  //       if (originReg.test(url)) {
+  //         /** as whole href */
+  //         href = url;
+  //       } else if (pathname === undefined) {
+  //         /** as pathname + query + bash */
+  //         pathname = url;
+  //       }
+  //     } else {
+  //       if (!originReg.test(url)) {
+  //         /** as pathname + query + bash */
+  //         href = concatOriginWithPathname(origin, url);
+  //       }
+  //     }
+  //   }
+  // }
 
   /**
    * Parse and get every part of href, priority:
@@ -184,7 +206,7 @@ export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps 
       }
       origin = originProps.origin;
     } else {
-      const originProps = urlInstanceToProps(new URL(strToParse, defaultOrigin));
+      const originProps = urlInstanceToProps(new URL(strToParse, DEFUALT_ORIGIN));
       if (!pathname) {
         pathname = originProps.pathname;
       }
@@ -211,11 +233,11 @@ export function normalizeUrlProps(props: Partial<UrlProps>): NormalizedUrlProps 
 /**
  * Convert UrlProps to href(if origin exist), or pathname + query + bash
  */
-export function urlPropsToHref(props: Partial<UrlProps>) {
-  let {origin = '', pathname = '/', query, hash} = normalizeUrlProps(props);
-  const href = `${concatOriginWithPathname(origin, pathname)}${encodeQueryString(query, false)}${hash ?? ''}`;
-  return href;
-}
+// export function urlPropsToHref(props: Partial<UrlProps>) {
+//   let {origin = '', pathname = '/', query, hash} = normalizeUrlProps(props);
+//   const href = `${concatOriginWithPathname(origin, pathname)}${encodeQueryString(query, false)}${hash ?? ''}`;
+//   return href;
+// }
 
 /**
  * Convert url props of any combination to URL instance
@@ -234,7 +256,7 @@ export function toUrlInstance(url: UrlFormat) {
   // if (!originReg.test(url as string)) {
   // url = concatOriginWithPathname(defaultOrigin, url as string);
   // }
-  return new URL(url as string, defaultOrigin);
+  return new URL(url as string, DEFUALT_ORIGIN);
 }
 
 /**
@@ -268,7 +290,7 @@ export function toUrlProps(source: UrlFormat): NormalizedUrlProps {
       if (!originReg.test(source as string)) {
         hasOrigin = false;
       }
-      url = new URL(source as string, defaultOrigin);
+      url = new URL(source as string, DEFUALT_ORIGIN);
     } else {
       url = source as URL;
     }
@@ -281,6 +303,7 @@ export function toUrlProps(source: UrlFormat): NormalizedUrlProps {
 }
 
 /**
+ * @deprecated convert between UrlProps and NormalizedUrlProps is uncessary
  * Convert URL instance or string to NormalizedUrlProps
  * @param urlOrString
  * @returns

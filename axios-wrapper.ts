@@ -1,7 +1,7 @@
 import {UrlProps} from './types';
-import {getUrlPropsFromConfig, urlPropsToHref} from './url';
 
 /**
+ * @deprecated use UrlProps instead
  * NOTICE: try not use url of AxiosRequestConfig as it is not very clear: whether it is pathname or origin name, or href?
  */
 export type GeneralRequestConfig<T> = Pick<

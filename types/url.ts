@@ -25,7 +25,7 @@ export interface UrlProps extends Partial<Pick<URL, 'href' | 'pathname' | 'hash'
    * It stands for  href or pathname + query + hash in axios.
    * url will be used first than other properties
    */
-  url?: string;
+  // url?: string;
   /** origin can contain part of pathname */
   origin?: string;
   query?: UrlQuery;
