@@ -1,5 +1,4 @@
-import {NormalizedUrlProps, UrlFormat} from '../types';
-import type {UrlProps} from '../external';
+import {UrlProps, NormalizedUrlProps, UrlFormat} from '../types';
 import {customDeepMerge, isObject, isPlainObject, isString} from '../service';
 
 const DEFUALT_ORIGIN = 'http://undefined';
