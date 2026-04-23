@@ -1,4 +1,4 @@
-export type {UrlProps} from '../../types/common/http/fetch';
+export type {UrlProps, UrlQuery} from '../../types/common/http/url';
 export type {
   AppInfo,
   ProjectInfo,

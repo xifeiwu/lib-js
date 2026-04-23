@@ -6,7 +6,7 @@ import {UrlProps} from './types';
  */
 export type GeneralRequestConfig<T> = Pick<
   UrlProps,
-  'href' | 'origin' | 'pathname' | 'pathnameParams' | 'query' | 'hash' | 'url'
+  'href' | 'origin' | 'pathname' | 'pathnameParams' | 'query' | 'hash'
 > &
   T;
 

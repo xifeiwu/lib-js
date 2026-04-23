@@ -12,8 +12,8 @@
 //   origin: string; // => "http://example.com:3000"
 // }
 
-export type {UrlProps, UrlQuery} from '../../../types/common/http/fetch';
-import type {UrlProps} from '../../../types/common/http/fetch';
+export type {UrlProps, UrlQuery} from '../external';
+import type {UrlProps} from '../external';
 
 /**
  * Only include props of url: origin, pathname, hash, query

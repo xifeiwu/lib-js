@@ -5,6 +5,6 @@ export * from './url';
 export * from './dom';
 export * from './cookie';
 export * from './types/common';
-export * from './lib/humanize';
+export * from './axios-wrapper';
 export * from './transform';
 export * from './utils';
