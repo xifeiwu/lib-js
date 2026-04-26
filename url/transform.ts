@@ -41,13 +41,16 @@ export function applyPathnameParams(pathname: string, pathnameParams?: UrlProps[
  */
 export function concatPath(...pathList: string[]) {
   pathList = pathList.filter(it => it && it.length > 0);
-  const argLength = pathList.length;
   let prefix = '';
   let suffix = '';
   if (pathList.length === 0) {
     return '';
   }
-  const formattedItem: string[] = [];
+  if (pathList.length === 1) {
+    return pathList[0];
+  }
+  let origin = '';
+  const pathItem: string[] = [];
   for (let i = 0; i < pathList.length; i++) {
     let isOrigin = false;
     let part = pathList[i];
@@ -56,28 +59,28 @@ export function concatPath(...pathList: string[]) {
         prefix = '/';
       } else if (originReg.test(part)) {
         isOrigin = true;
+        if (part.endsWith('/')) {
+          origin = part.substring(0, part.length - 1);
+        } else {
+          origin = part;
+        }
       }
     } else if (i === pathList.length - 1) {
       if (part.endsWith('/')) {
         suffix = '/';
       }
     }
-    if (isOrigin) {
-      if (part.endsWith('/')) {
-        part = part.substring(0, part.length - 1);
-      }
-      formattedItem.push(part);
-    } else {
+    if (!isOrigin) {
       if (part.startsWith('/')) {
         part = part.substring(1);
       }
       if (part.endsWith('/')) {
         part = part.substring(0, part.length - 1);
       }
-      formattedItem.push(part);
+      pathItem.push(part);
     }
   }
-  return [prefix, formattedItem.filter(it => it && it.length > 0).join('/'), suffix].join('');
+  return [prefix, [origin, ...pathItem].filter(it => it && it.length > 0).join('/'), suffix].join('');
 }
 
 /**
@@ -106,7 +109,7 @@ export function urlPropsToHref(props: Partial<UrlProps>) {
     combinedPathname = applyPathnameParams(pathname, pathnameParams);
   }
   // hash should be placed at the end of the href
-  const combinedHref = `${concatPath(origin, combinedPathname)}${encodeQueryString(query, false)}${hash ?? ''}`;
+  const combinedHref = `${concatOriginWithPathname(origin, combinedPathname)}${encodeQueryString(query, false)}${hash ?? ''}`;
   return combinedHref;
 }
 export function urlPropsToUrlInst(props: Partial<UrlProps>, options?: {setDefaultOrigin?: boolean}) {

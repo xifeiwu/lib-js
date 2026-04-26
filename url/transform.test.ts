@@ -144,14 +144,96 @@ export async function testApplyPathnameParams() {
 
 export async function testConcatPath() {
   await runFuncTestCases(concatPath, [
-    {params: ['/a', 'b', 'c/d', 'e/'], expected: '/a/b/c/d/'},
-    {params: ['a', 'b', 'c'], expected: 'a/b/c'},
-    {params: ['/a/', '/b/'], expected: '/a/b/'},
-    {params: ['/a', '', 'b'], expected: '/a/b'},
-    {params: [''], expected: ''},
-    {params: ['/'], expected: '/'},
-    {params: ['a/b', 'c/d'], expected: 'a/b/c/d'},
-    {params: ['/a', 'b/'], expected: '/a/'},
+    {
+      description: ['empty input returns empty string'],
+      params: [],
+      expected: '',
+    },
+    {
+      description: ['empty path items are ignored'],
+      params: ['', undefined as any, null as any],
+      expected: '',
+    },
+    {
+      description: ['single root slash is preserved'],
+      params: ['/'],
+      expected: '/',
+    },
+    {
+      description: ['single relative path keeps relative form'],
+      params: ['a'],
+      expected: 'a',
+    },
+    {
+      description: ['single absolute path keeps leading slash'],
+      params: ['/a'],
+      expected: '/a',
+    },
+    {
+      description: ['relative path items are joined with one slash'],
+      params: ['a', 'b', 'c'],
+      expected: 'a/b/c',
+    },
+    {
+      description: ['nested path items are preserved'],
+      params: ['a/b', 'c/d'],
+      expected: 'a/b/c/d',
+    },
+    {
+      description: ['leading slash from first path is preserved'],
+      params: ['/a', 'b', 'c'],
+      expected: '/a/b/c',
+    },
+    {
+      description: ['trailing slash from last path is preserved'],
+      params: ['a', 'b', 'c/'],
+      expected: 'a/b/c/',
+    },
+    {
+      description: ['leading and trailing slashes are both preserved'],
+      params: ['/a', 'b', 'c/d', 'e/'],
+      expected: '/a/b/c/d/e/',
+    },
+    {
+      description: ['middle item slashes are normalized'],
+      params: ['/a/', '/b/', '/c/'],
+      expected: '/a/b/c/',
+    },
+    {
+      description: ['empty middle item is ignored'],
+      params: ['/a', '', 'b'],
+      expected: '/a/b',
+    },
+    {
+      description: ['origin only is preserved'],
+      params: ['http://127.0.0.1:3000'],
+      expected: 'http://127.0.0.1:3000',
+    },
+    {
+      description: ['origin with pathname joins without breaking protocol slashes'],
+      params: ['http://127.0.0.1:3000', '/api'],
+      expected: 'http://127.0.0.1:3000/api',
+    },
+    {
+      description: ['origin trailing slash and pathname leading slash are normalized'],
+      params: ['http://127.0.0.1:3000/', '/api/'],
+      expected: 'http://127.0.0.1:3000/api/',
+    },
+    {
+      description: ['origin pathname prefix is preserved'],
+      params: ['http://127.0.0.1:3000/base', '/api', 'users/'],
+      expected: 'http://127.0.0.1:3000/base/api/users/',
+    },
+    {
+      description: ['https origin with domain and port is preserved'],
+      params: ['https://example.com:8443/', '/api', '/v1'],
+      expected: 'https://example.com:8443/api/v1',
+    },
+    {
+      description: ['only first item is treated as origin'],
+      params: ['/proxy', 'http://example.com/api'],
+      expected: '/proxy/http://example.com/api',
+    },
   ]);
 }
 
