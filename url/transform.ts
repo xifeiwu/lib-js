@@ -33,7 +33,9 @@ export function applyPathnameParams(pathname: string, pathnameParams?: UrlProps[
 }
 
 /**
- * Concat all parts of url, preserve the first / and last /
+ * Concat all parts of url, make sure there is only one / between each part
+ * Will preserve the first /(last /) when first path startsWith /(last path endsWith /)
+ * First param can be origin
  * @param pathList Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
  * @returns
  */
@@ -42,27 +44,40 @@ export function concatPath(...pathList: string[]) {
   const argLength = pathList.length;
   let prefix = '';
   let suffix = '';
-  if (argLength > 0) {
-    if (pathList[0].startsWith('/')) {
-      pathList[0] = pathList[0].substring(1);
-      prefix = '/';
+  if (pathList.length === 0) {
+    return '';
+  }
+  const formattedItem: string[] = [];
+  for (let i = 0; i < pathList.length; i++) {
+    let isOrigin = false;
+    let part = pathList[i];
+    if (i === 0) {
+      if (part.startsWith('/')) {
+        prefix = '/';
+      } else if (originReg.test(part)) {
+        isOrigin = true;
+      }
+    } else if (i === pathList.length - 1) {
+      if (part.endsWith('/')) {
+        suffix = '/';
+      }
+    }
+    if (isOrigin) {
+      if (part.endsWith('/')) {
+        part = part.substring(0, part.length - 1);
+      }
+      formattedItem.push(part);
+    } else {
+      if (part.startsWith('/')) {
+        part = part.substring(1);
+      }
+      if (part.endsWith('/')) {
+        part = part.substring(0, part.length - 1);
+      }
+      formattedItem.push(part);
     }
   }
-  if (pathList.length > 1) {
-    if (pathList[argLength - 1].endsWith('/')) {
-      pathList[argLength - 1] = pathList[argLength - 1].substring(1);
-      suffix = '/';
-    }
-  }
-  return [
-    prefix,
-    pathList
-      .join('/')
-      .split('/')
-      .filter(it => it)
-      .join('/'),
-    suffix,
-  ].join('');
+  return [prefix, formattedItem.filter(it => it && it.length > 0).join('/'), suffix].join('');
 }
 
 /**
