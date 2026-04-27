@@ -1,5 +1,7 @@
 import {UrlProps, NormalizedUrlProps, UrlFormat} from '../types';
-import {customDeepMerge, isObject, isPlainObject, isString} from '../service';
+import {customDeepMerge, isPlainObject, isString} from '../service';
+
+const deepMerge = customDeepMerge({conflictSolution: {array: 'concat'}});
 
 const DEFUALT_ORIGIN = 'http://undefined';
 
@@ -94,6 +96,33 @@ export function normalizeUrl(...args: string[]) {
 }
 
 /**
+ * `pathname` may incorrectly include a query string and/or a fragment. Split a clean
+ * `path` (suitable for {@link applyPathnameParams} / `concatOriginWithPathname`), a
+ * decoded `query` object, and a `hash` in URL form (leading `#`).
+ */
+function splitPathnameWithEmbeddedQueryAndHash(pathname: string): {
+  path: string;
+  query: UrlProps['query'] | undefined;
+  hash: string | undefined;
+} {
+  let rest = pathname;
+  let hash: string | undefined;
+  const hashIndex = rest.indexOf('#');
+  if (hashIndex >= 0) {
+    hash = `#${rest.substring(hashIndex + 1)}`;
+    rest = rest.substring(0, hashIndex);
+  }
+  const queryIndex = rest.indexOf('?');
+  if (queryIndex < 0) {
+    return {path: rest, query: undefined, hash};
+  }
+  const path = rest.substring(0, queryIndex);
+  const qs = rest.substring(queryIndex + 1);
+  const query = decodeQueryString(qs) as UrlProps['query'];
+  return {path, query, hash};
+}
+
+/**
  * Convert UrlProps to href string(make not contain origin)
  * for the params used for fetch or http.request, href string is more flexible than URL instance or UrlProps:
  * for URL, origin is must to have, but when client request to its original domain the origin is not needed.
@@ -104,12 +133,27 @@ export function urlPropsToHref(props: Partial<UrlProps>) {
   if (href) {
     return href;
   }
-  let combinedPathname = pathname;
-  if (pathnameParams) {
-    combinedPathname = applyPathnameParams(pathname, pathnameParams);
+  let pathOnly = isString(pathname) ? pathname : '';
+  let embeddedQuery: UrlProps['query'] | undefined;
+  let embeddedHash: string | undefined;
+  if (isString(pathname) && pathname) {
+    const split = splitPathnameWithEmbeddedQueryAndHash(pathname);
+    pathOnly = split.path;
+    embeddedQuery = split.query;
+    embeddedHash = split.hash;
   }
+  let combinedPathname = pathOnly;
+  if (pathnameParams) {
+    combinedPathname = applyPathnameParams(pathOnly, pathnameParams);
+  }
+  const mergedQuery = deepMerge(embeddedQuery, query) as UrlProps['query'] | undefined;
+  // props.hash, when set, wins over a hash embedded in pathname
+  const mergedHash = hash !== undefined ? hash : embeddedHash;
   // hash should be placed at the end of the href
-  const combinedHref = `${concatOriginWithPathname(origin, combinedPathname)}${encodeQueryString(query, false)}${hash ?? ''}`;
+  const combinedHref = `${concatOriginWithPathname(
+    origin,
+    combinedPathname
+  )}${encodeQueryString(mergedQuery, false)}${mergedHash ?? ''}`;
   return combinedHref;
 }
 export function urlPropsToUrlInst(props: Partial<UrlProps>, options?: {setDefaultOrigin?: boolean}) {
@@ -155,8 +199,6 @@ export function getUrlPropsFromConfig<T extends UrlProps>(props: T) {
     restProps,
   };
 }
-
-const deepMerge = customDeepMerge({conflictSolution: {array: 'concat'}});
 
 /**
  * @deprecated too complex, use urlPropsToHref or urlPropsToUrlInst instead
