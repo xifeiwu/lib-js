@@ -41,7 +41,7 @@ export function getProjectInfo() {
   return window.projectInfo;
 }
 
-function getApps() {
+export function getApps() {
   return window.projectInfo?.apps ?? [];
 }
 

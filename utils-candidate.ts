@@ -36,8 +36,8 @@ export function numberToString(
     const splitted = s.split('.');
     if (splitted.length >= 2) {
       const suffix = splitted[splitted.length - 1];
-      if (suffix.length >= (maxSuffix as number)) {
-        splitted[splitted.length - 1] = suffix.slice(0, maxSuffix as number);
+      if (suffix.length >= maxSuffix) {
+        splitted[splitted.length - 1] = suffix.slice(0, maxSuffix);
         return splitted.join('.');
       }
     }

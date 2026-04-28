@@ -1,4 +1,3 @@
-// import {getPlatformInfo} from './runtime';
 import {isString, isNumber} from '../service';
 
 /**
