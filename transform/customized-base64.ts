@@ -11,10 +11,17 @@ export const base64Chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOP
  */
 export const base64url = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
+export function uuid(targetLength = 32) {
+  return getRandomBase64String(targetLength);
+}
+
 export function getBase64CharByIndex(index: number) {
   return LETTERS_BASE64[index % LETTERS_BASE64.length];
 }
 
+/**
+ * @deprecated by getRandomBase64Str
+ */
 export function getRandomBase64String(size: number) {
   let i = 0;
   const chars: string[] = [];
@@ -24,17 +31,41 @@ export function getRandomBase64String(size: number) {
   }
   return chars.join('');
 }
-
-export function uuid(targetLength = 32) {
-  return getRandomBase64String(targetLength);
+export function getRandomBase64Str(size: number) {
+  return getRandomBase64String(size);
 }
 
+/**
+ * @deprecated by getSequentialBase64Str
+ */
 export function getSequentialBase64String(size: number) {
   let result = LETTERS_BASE64;
   while (result.length < size) {
     result += LETTERS_BASE64;
   }
   return result.substring(0, size);
+}
+export function getSequentialBase64Str(size: number) {
+  return getSequentialBase64String(size);
+}
+
+export function getBase64Str(size: number, options?: {way: 'random' | 'sequential'}) {
+  const {way = 'sequential'} = options ?? {};
+  if (way === 'sequential') {
+    return getSequentialBase64Str(size);
+  }
+  return getRandomBase64Str(size);
+}
+
+export function getBase64StrGenerator(options?: {way: 'random' | 'sequential'}) {
+  const generator = (size: number) => {
+    const {way = 'sequential'} = options ?? {};
+    if (way === 'sequential') {
+      return getSequentialBase64Str(size);
+    }
+    return getRandomBase64Str(size);
+  };
+  return generator;
 }
 
 export function getSequentialBase64Array(size: number) {
