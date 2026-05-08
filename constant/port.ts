@@ -31,11 +31,11 @@ export const PORT: {
   //   port: 3130,
   //   description: 'Http protocol Explorer',
   // },
-  fullFeatureTcpServer: {
+  tcpGatewayServer: {
     port: 3160,
-    description: 'A http server based on Koa and include all middlewares on module net',
+    description: 'A tcp gateway',
   },
-  fullFeatureHttpServer: {
+  stableHttpServer: {
     port: 3180,
     description: 'A http server based on Koa and include all middlewares on module net',
   },
