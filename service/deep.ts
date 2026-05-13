@@ -28,7 +28,10 @@ interface DeepMerge {
 }
 
 type ValueType = 'instance' | 'plainObject' | 'array' | 'primtiveValue' | 'undefined';
-type HandleConflictWay = 'override' | 'concat' | 'merge';
+type HandleConflictWay =
+  | 'override' // Use the latter value when both sides define the same key.
+  | 'concat' // Concatenate both values. Mainly useful for array conflicts.
+  | 'merge'; // Recursively merge both values. Only supported for mergeable values.
 interface MergeOptions {
   /**
    * The only way of handle cross-ValueType conflict is override
