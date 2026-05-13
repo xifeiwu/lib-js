@@ -1,12 +1,3 @@
-/**
- * Run tests from the repo root with the global bin (see README: VSCode Debug with runTsExport):
- *
- *   runTsExport modules/lib/js/lib/humanize/time.test.ts testPad
- *   runTsExport modules/lib/js/lib/humanize/time.test.ts testDateFormat
- *
- * Omit the function name to pick interactively; choose `_all` to run every exported test function.
- * In VSCode, open this file and start the «runTsExport» launch configuration.
- */
 import {runFuncTestCases} from '../../service';
 import {
   date,

@@ -1,13 +1,3 @@
-/**
- * Run tests from the repo root with the global bin (see README: VSCode Debug with runTsExport):
- *
- *   runTsExport modules/lib/js/transform/date.test.ts testGetDateWithFormat
- *   runTsExport modules/lib/js/transform/date.test.ts testMsToDuration
- *   runTsExport modules/lib/js/transform/date.test.ts testDurationToMs
- *
- * Omit the function name to pick interactively; choose `_all` to run every exported test function.
- * In VSCode, open this file and start the «runTsExport» launch configuration.
- */
 import {assert, runFuncTestCases} from '../service';
 import {durationToMs, getDateWithFormat, msToDuration, toDurationStr} from './date';
 
