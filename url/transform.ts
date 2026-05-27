@@ -17,6 +17,10 @@
  * 2. URL is a standard for both fetch and http.request, its drawback is origin is must to have,
  *    but when client request to its original domain the origin is not needed.
  * 3. UrlProps is an json object, it's easy for save, transfer and compare, but it's not very standard for url expression.
+ * All conversions:
+ * toUrlInstance: UrlFormat -> URL instance
+ * toUrlProps: UrlFormat -> UrlProps
+ * urlPropsToHref: UrlProps -> href. url.href can be used for URL instance -> href
  */
 
 import {UrlProps, NormalizedUrlProps, UrlFormat} from '../types';
