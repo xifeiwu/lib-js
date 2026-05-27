@@ -111,6 +111,47 @@ export function concatPath(...pathList: string[]) {
 }
 
 /**
+ * handle slash in pathname
+ * pathname is '/' when it's not provided or is empty string
+ * @param pathname pathname to format
+ * @param options options to format pathname
+ */
+export function formatPathname(
+  pathname: string,
+  options?: {
+    leadingSlash?: boolean;
+    trailingSlash?: boolean;
+  }
+) {
+  const {leadingSlash, trailingSlash} = options ?? {};
+  if (pathname === undefined || pathname === null) {
+    return pathname;
+  }
+  if (pathname === '') {
+    if (leadingSlash || trailingSlash) {
+      return '/';
+    }
+    return '';
+  }
+  if (pathname === '/') {
+    return '/';
+  }
+  const startsWithSlash = pathname.startsWith('/');
+  const endsWithSlash = pathname.endsWith('/');
+  /** format pathname, remove leading and trailing slash */
+  const parts = pathname.split('/').filter(Boolean);
+  const shouldAppendPrefix = options?.leadingSlash ?? startsWithSlash;
+  const shouldAppendSuffix = options?.trailingSlash ?? endsWithSlash;
+  if (shouldAppendPrefix) {
+    parts.unshift('');
+  }
+  if (shouldAppendSuffix) {
+    parts.push('');
+  }
+  return parts.join('/');
+}
+
+/**
  * @deprecated by concatPath
  *
  * @param args Parts of url with or without delimiter, such as, ['/a', 'b', 'c/d', 'e/']
@@ -515,6 +556,11 @@ export function decodeQueryString(
   return results;
 }
 
+/**
+ * deprecated by formatPathname
+ * @param pathname
+ * @returns
+ */
 export function removeLastSlash(pathname: string) {
   if (!pathname) {
     return '';

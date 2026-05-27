@@ -12,6 +12,7 @@ import {
   encodeQueryString,
   decodeQueryString,
   removeLastSlash,
+  formatPathname,
 } from './transform';
 
 export function testURL() {
@@ -408,11 +409,28 @@ export async function testDecodeQueryString() {
 }
 
 export async function testRemoveLastSlash() {
-  await runFuncTestCases(removeLastSlash, [
-    {params: ['/path/'], expected: '/path'},
-    {params: ['/path'], expected: '/path'},
-    {params: ['/'], expected: ''},
-    {params: [''], expected: ''},
-    {params: [undefined as any], expected: ''},
+  await runFuncTestCases(formatPathname, [
+    {params: ['a', {leadingSlash: true, trailingSlash: true}], expected: '/a/'},
+    {params: ['a', {leadingSlash: true, trailingSlash: false}], expected: '/a'},
+    {params: ['a', {leadingSlash: false, trailingSlash: true}], expected: 'a/'},
+    {params: ['a', {leadingSlash: false, trailingSlash: false}], expected: 'a'},
+    {params: ['/a', {leadingSlash: true, trailingSlash: true}], expected: '/a/'},
+    {params: ['/a', {leadingSlash: true, trailingSlash: false}], expected: '/a'},
+    {params: ['/a', {leadingSlash: false, trailingSlash: true}], expected: 'a/'},
+    {params: ['/a', {leadingSlash: false, trailingSlash: false}], expected: 'a'},
+    {params: ['a/', {leadingSlash: true, trailingSlash: true}], expected: '/a/'},
+    {params: ['a/', {leadingSlash: true, trailingSlash: false}], expected: '/a'},
+    {params: ['a/', {leadingSlash: false, trailingSlash: true}], expected: 'a/'},
+    {params: ['a/', {leadingSlash: false, trailingSlash: false}], expected: 'a'},
+    {params: ['/a/', {leadingSlash: true, trailingSlash: true}], expected: '/a/'},
+    {params: ['/a/', {leadingSlash: true, trailingSlash: false}], expected: '/a'},
+    {params: ['/a/', {leadingSlash: false, trailingSlash: true}], expected: 'a/'},
+    {params: ['/a/', {leadingSlash: false, trailingSlash: false}], expected: 'a'},
+    {params: ['/a/b', {leadingSlash: true, trailingSlash: true}], expected: '/a/b/'},
+    {params: ['/a/b', {leadingSlash: true, trailingSlash: false}], expected: '/a/b'},
+    {params: ['/a/b', {leadingSlash: false, trailingSlash: true}], expected: 'a/b/'},
+    {params: ['/a/b', {leadingSlash: false, trailingSlash: false}], expected: 'a/b'},
+    {params: ['', {trailingSlash: true}], expected: '/'},
+    {params: [undefined as any, {trailingSlash: true}], expected: '/'},
   ]);
 }

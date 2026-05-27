@@ -28,6 +28,8 @@ export async function runFuncTestCases<FuncType extends (...param: any) => any>(
     }
     if (description && description.length > 0) {
       log('Run the case', ...description);
+    } else if (params) {
+      log('Run the case', params);
     }
     // @ts-ignore
     const result = await func(...params);
