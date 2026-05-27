@@ -1,3 +1,24 @@
+/**
+ * Convert UrlProps to href string(make not contain origin),
+ * there are three format for url expression:
+ * 1. href string: 'http://localhost:3000/api/v1/users?name=John&age=20#hash'
+ * 2. URL instance: new URL('http://localhost:3000/api/v1/users?name=John&age=20#hash')
+ * 3. UrlProps: {
+ *   origin: 'http://localhost:3000/prefix',
+ *   pathname: '/api/v1/users',
+ *   query: {
+ *     name: 'John',
+ *     age: 20,
+ *   },
+ *   hash: '#hash',
+ * }
+ * Each of them has their own advantages and disadvantages
+ * 1. href string can be used directly in fetch or http.request, but it's not very flexiable for updating or modifying the url.
+ * 2. URL is a standard for both fetch and http.request, its drawback is origin is must to have,
+ *    but when client request to its original domain the origin is not needed.
+ * 3. UrlProps is an json object, it's easy for save, transfer and compare, but it's not very standard for url expression.
+ */
+
 import {UrlProps, NormalizedUrlProps, UrlFormat} from '../types';
 import {customDeepMerge, isPlainObject, isString} from '../service';
 
@@ -122,12 +143,6 @@ function splitPathnameWithEmbeddedQueryAndHash(pathname: string): {
   return {path, query, hash};
 }
 
-/**
- * Convert UrlProps to href string(make not contain origin)
- * for the params used for fetch or http.request, href string is more flexible than URL instance or UrlProps:
- * for URL, origin is must to have, but when client request to its original domain the origin is not needed.
- * for UrlProps, fetch and http.request may have different definitions.
- */
 export function urlPropsToHref(props: Partial<UrlProps>) {
   const {href, origin, pathname, query, hash, pathnameParams} = props;
   if (href) {
@@ -335,14 +350,27 @@ export function urlPropsToInstance(props: Partial<UrlProps>) {
 }
 
 /**
- * @deprecated by toNormalizedUrlProps
+ * Convert any type of UrlFormat to UrlProps to a standard UrlProps object, like:
+ * 1. unstandard UrlProps, its origin may contain pathname, and pathname may contain variable parameters,
+ * {
+ *   origin: 'http://localhost:3000/prefix',
+ *   pathname: '/api/v1/users',
+ *   query: {
+ *     name: 'John',
+ *     age: 20,
+ *   },
+ *   hash: '#hash',
+ * }
+ * or string: 'http://localhost:3000/api/v1/users?name=John&age=20#hash'
+ * or URL instance: new URL('http://localhost:3000/api/v1/users?name=John&age=20#hash')
  * @param source
  * @returns
  */
-export function toUrlProps(source: UrlFormat): NormalizedUrlProps {
+export function toUrlProps(source: UrlFormat): UrlProps {
   let url: URL;
   if (isPlainObject(source)) {
-    return normalizeUrlProps(source as UrlProps);
+    url = urlPropsToUrlInst(source as UrlProps);
+    return url;
   } else {
     let hasOrigin = true;
     if (isString(source)) {
